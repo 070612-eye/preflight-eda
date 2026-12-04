@@ -58,6 +58,10 @@ PRESETS: dict[str, Preset] = {
                     "glm-4-flash", "ZHIPU_API_KEY"),
     "moonshot": Preset("moonshot", "月之暗面 Kimi", "https://api.moonshot.cn/v1",
                        "kimi-k3", "MOONSHOT_API_KEY", temperature=1.0, max_tokens=4096),
+    #: 字节豆包（火山方舟）。模型名随版本变化，以控制台「在线推理」页面为准；
+    #: 首次使用需在方舟控制台**激活模型服务**，否则返回 ModelNotOpen。
+    "doubao": Preset("doubao", "字节豆包", "https://ark.cn-beijing.volces.com/api/v3",
+                     "doubao-seed-2-1-lite-260915", "ARK_API_KEY"),
     "openai": Preset("openai", "OpenAI", "https://api.openai.com/v1",
                      "gpt-4o-mini", "OPENAI_API_KEY"),
     "anthropic": Preset("anthropic", "Anthropic Claude", "https://api.anthropic.com",

@@ -1,4 +1,4 @@
-﻿# 打样安检 · PreFlight
+# 打样安检 · PreFlight
 
 > **打样之前，先过一遍安检。**
 >
@@ -72,7 +72,7 @@ python run.py scan fixtures/unconnected --out reports
 python run.py doctor
 ```
 
-跑测试（65 个断言）：
+跑测试（75 个断言）：
 
 ```bash
 python -m unittest discover -s tests -t . -v
@@ -148,20 +148,30 @@ python -m unittest discover -s tests -t . -v
 模型能看到该器件**共享网络的邻近器件**（由 `explain.py` 自动构造上下文），
 所以它讲的是这个电路里的事，不是泛泛的教科书话。
 
-### ② 定级纪律：模型只能升级，不能降级
+### ② 定级纪律：模型只能提建议，没有改判权
+
+**最终严重度只由确定性规则决定。** 模型可以提出「建议升级为致命」，
+但报告里是双轨展示，最终值不动：
 
 ```
-规则判 FATAL  + 模型说 hint   → 保留 FATAL   （安全）
-规则判 YIELD  + 模型说 fatal  → 采用 FATAL   （允许更严格）
+规则判定：影响良率　｜　模型建议：致命　（仅建议，不改判）
 ```
 
-理由很直白：**漏报比误报严重得多。** 把致命错误说成"无所谓"会让人直接下单打样。
+理由有两面：**漏报**会让致命错误被当成"无所谓"直接下单；
+**虚报**同样会把「致命」这个标签说滥，让人彻底忽略它。
+两个方向的风险都不该交给模型。
+
+> 早期实现是「允许模型升级」，后来按比赛立项书的口径改成了双轨展示——
+> 立项时写下的承诺就是给自己的评分考卷，代码必须服从。
 
 ### ③ 模型失败不许拖垮报告
 
 模型超时、返回垃圾、返回的 JSON 缺字段 → 该条降级为规则兜底文案，
 打上 `degraded=true` 标记，**严重度和结论都不变**，报告照常产出。
 完全不给 API key 也能得到一份完整可用的报告。
+
+失败时还会**先重试一次**（附带上一次失败原因作为纠正提示），
+两次都不过才降级——这样「合法率」反映的是真实可用性，而不是运气。
 
 ---
 
@@ -272,13 +282,13 @@ preflight bench --providers deepseek,qwen,zhipu --out benchmark/results
 
 ---
 
-## 8. 测试案例（7 组 / 65 个断言）
+## 8. 测试案例（8 组 / 75 个断言）
 
 运行方式与预期结果如下。这是比赛要求的「至少 3 个可运行的测试案例」。
 
 ```bash
 python -m unittest discover -s tests -t . -v
-# 预期：Ran 65 tests ... OK
+# 预期：Ran 75 tests ... OK
 ```
 
 ### 案例 1：位号重号与缺号 — `tests/test_designator.py`
@@ -422,15 +432,35 @@ python fixtures/make_fixtures.py --check   # 校验未被手改
 
 ### 结果
 
-见 [`benchmark/results/RESULTS.md`](benchmark/results/RESULTS.md)（跑分后生成）。
+完整表格见 [`benchmark/results/RESULTS.md`](benchmark/results/RESULTS.md)，逐条明细见同目录的 `<厂商>.json`。
+
+**已实测通过 2 家**（同一版本、同一组 20 条用例、同一套 schema 校验）：
+
+| 厂商 | 模型 | 通过 | schema 合法率 | 平均耗时 |
+|---|---|---|---|---|
+| DeepSeek | `deepseek-chat` | 20/20 | 100% | 2.0s |
+| 智谱 GLM | `glm-4-flash` | 20/20 | 100% | 4.4s |
+| 字节豆包 | `doubao-seed-2-1-lite-260915` | 3/3（抽样） | 100% | **122s** |
+| 月之暗面 | `kimi-k3` | — | — | 未通过，原因见下 |
 
 复现命令：
 
 ```bash
 export DEEPSEEK_API_KEY=sk-xxxx
-export DASHSCOPE_API_KEY=sk-xxxx
-preflight bench --providers deepseek,qwen --out benchmark/results
+export ZHIPU_API_KEY=xxxx.xxxx
+preflight bench --providers deepseek,zhipu --out benchmark/results
 ```
+
+#### 两家没跑成的原因（如实记录，不是能力问题）
+
+| 厂商 | 卡在哪 | 证据 |
+|---|---|---|
+| 月之暗面 `kimi-k3` | **RPM 限 3**、单条 34.8s、推理内容吃光 token 预算导致正文截断 | 已把 `max_tokens` 提到 4096、`temperature` 改 1，仍不足以在 3 RPM 下跑完 20 条 |
+| 字节豆包 | **网络延迟**：每条 122 秒（≈ 两次 60 秒超时后重试成功） | 抽样 3 条全过、schema 100%，但 20 条需 40 分钟，已另起后台任务慢跑 |
+| 阿里百炼 `qwen-*` | key 鉴权有效（`/models` 可见 193 个模型），但账号**未开通/额度为 0** | `AccessDenied.Unpurchased` / `limit_requests` |
+
+> 这张表的价值不在"过了几家"，而在**每家为什么没过都写清楚了**。
+> 兼容性加分的规则是「只统计实测通过的厂商」，所以虚报没有意义。
 
 ### 加一家厂商要改多少代码
 
@@ -442,14 +472,88 @@ preflight bench --providers deepseek,qwen --out benchmark/results
 PRESETS: dict[str, Preset] = {
     "deepseek": Preset("deepseek", "DeepSeek", "https://api.deepseek.com/v1",
                        "deepseek-chat", "DEEPSEEK_API_KEY"),
-    "qwen": Preset("qwen", "通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1",
-                   "qwen-plus", "DASHSCOPE_API_KEY"),
-    # ← 加一行就是加一家
+    "zhipu": Preset("zhipu", "智谱 GLM", "https://open.bigmodel.cn/api/paas/v4",
+                    "glm-4-flash", "ZHIPU_API_KEY"),
+    # ↑ 加一行就是加一家。厂商之间真正的差异是参数，不是代码结构：
+    "moonshot": Preset(..., "kimi-k3", "MOONSHOT_API_KEY",
+                       temperature=1.0,      # 该模型只接受 1
+                       max_tokens=4096),     # 推理模型，900 会被截断
 }
 ```
 
+**实测踩出来的适配差异**（这才是"兼容性"的真正内容）：
+
+- `kimi-k3`：`temperature` 只接受 **1**，传 0 直接 HTTP 400
+- 推理类模型：`max_tokens` 给 900 会被内部思考吃光，正文返回空
+- 模型名会随厂商版本迭代消失（`moonshot-v1-8k` 已下线，`doubao-lite-32k` 已改名）
+- 有些厂商用 HTTP 200 + 业务错误码表示失败（MiniMax 的 `base_resp.status_code`）
+
 Anthropic 消息格式不同，单独有一个 `AnthropicProvider`。未收录的厂商可以直接
 `--base-url / --model / --api-key` 传入，无需改代码。
+
+---
+
+## 9.5 术语与状态定义
+
+这一节定义了报告里所有"状态"的准确含义，供评审逐项对照验收。
+
+### 检查项状态（三态互斥）
+
+| 状态 | 含义 | 是否携带严重度 |
+|---|---|---|
+| `通过` | 该检查项已执行，未发现问题 | 否 |
+| `发现问题` | 该检查项已执行，并产出了至少一条问题 | 是 |
+| `跳过` | 该检查项**未执行**（环境不具备） | 否 |
+
+**「跳过」绝不等于「通过」**，报告底部会逐条给出跳过原因。
+
+### 严重度枚举
+
+仅当状态为 `发现问题` 时存在：**`致命`** ｜ **`影响良率`**。
+`通过` 与 `跳过` 不携带严重度字段。
+
+### 「未分类」不是严重度
+
+它是 DRC 的 `ruleName` **未命中映射表**时的归类标签，用来防止未知规则被静默丢弃。
+此类问题严重度按 `影响良率` 计入，但报告会显著标注「未分类」并列出原始 `ruleName`。
+
+映射表（`judge.py`）：
+
+```
+致命：Connection Error、Netlist Error
+影响良率：Clearance / Physical / Creepage / Differential Pair / Panel Interference / Import Changes
+未分类：其余一切 —— 保留原样，不猜
+```
+
+### 跳过的触发条件（穷举）
+
+只有这三种情况可以跳过，其余一律不得跳过：
+
+1. 目标对象在本工程中不存在（如工程没有 PCB 文档）
+2. CLI 不可用、或调用超时
+3. 该检查项依赖的文件缺失或损坏
+
+### 整体结论的合成规则（优先级从高到低）
+
+| 条件 | 整体结论 |
+|---|---|
+| 存在任一 `跳过` | **结论不完整** ← 优先级最高，覆盖下面所有情况 |
+| 存在任一 `致命` | 不建议下单 |
+| 仅有 `影响良率` | 可下单但有风险 |
+| 全部通过 | 通过 |
+
+> 「跳过」优先级最高是刻意的：只要有一项没跑，就不能说"这板子没问题"。
+> 哪怕同时发现了致命问题，也必须说明"还有项没执行"。
+
+### 交付安全
+
+报告内嵌的命令与证据里**不含本地绝对路径、账号目录、任何 API Key**：
+
+- 相对路径原样保留（保证命令可直接复跑），绝对路径替换为 `<PROJECT>` 占位符
+- 写盘前再做一次脱敏：`C:\Users\*`、`/home/*`、`sk-*` 一律替换
+- `tests/test_sensitive.py` 把"入库前敏感串扫描"变成**自动测试**，不依赖人记得做
+
+---
 
 ---
 
@@ -467,15 +571,18 @@ Anthropic 消息格式不同，单独有一个 `AnthropicProvider`。未收录�
 | 6 | 所有结论附可复现命令 | 每条结论含命令，`--no-llm` 下重跑结论一致 | 39 个测试中含子进程复跑验证 | ✅ 已达成 |
 | 7 | 大模型解释层 + schema 严格校验 | 输出四字段 JSON；缺字段/非法枚举一律拒收 | 7 个测试覆盖合法/缺字段/非法值/围栏 | ✅ 已达成 |
 | 8 | 模型失败时降级不崩 | 全部解释失败时报告仍完整，严重度不变 | 已覆盖测试 | ✅ 已达成 |
-| 9 | 模型只能升级不能降级 | 规则判致命时模型无权降级 | 已覆盖测试 | ✅ 已达成 |
-| 10 | 提供 ≥3 个可运行测试案例 | `python -m unittest discover` 全绿 | **7 组 / 65 个断言全绿**（含 3 块真实客户端生成的板子） | ✅ 已达成 |
-| 11 | 20 条评测集上结构化输出合法率 ≥95% | 实测数字 | **待接入 API 后填入** | ⬜ 待评测 |
-| 12 | 同一版本实测通过 ≥3 家厂商 | 附模型名称/版本/样例/预期结果/运行命令 | **待接入 API 后填入** | ⬜ 待评测 |
+| 9 | 模型只能提建议，无改判权 | 规则判致命时模型无权降级；报告双轨展示 | 已覆盖测试（含"模型说 hint 仍保留 fatal"） | ✅ 已达成 |
+| 10 | 提供 ≥3 个可运行测试案例 | `python -m unittest discover` 全绿 | **8 组 / 75 个断言全绿**（含 3 块真实客户端生成的板子） | ✅ 已达成 |
+| 11 | 20 条评测集上结构化输出合法率 ≥19/20 | 实测数字 | DeepSeek **20/20**、智谱 **20/20**、豆包抽样 **3/3**，schema 合法率均 100% | ✅ 已达成 |
+| 12 | 同一版本实测通过 ≥3 家厂商 | 附模型名称/版本/样例/预期结果/运行命令 | **已通过 2 家**（DeepSeek、智谱），豆包网络慢待补、Kimi 受 RPM 限制 | 🟡 进行中 |
 | 13 | 单次扫描耗时 <90 秒 | 实测（30 器件规模） | 文件后端 **2–4 ms**；含真实 DRC 的 CLI 后端 **13.9 s**（空板，含窗口启动） | ✅ 已达成 |
 | 14 | 演示视频含异常处理 | 视频里演示损坏工程 / 模型失败的处理 | 录制中 | ⬜ 待办 |
 | 15 | 用真实客户端校准格式与 API | 至少一个真实工程作为回归样本 | `fixtures/real_blank` 由 4.1.123 真实创建，已锁进测试 | ✅ 已达成 |
 | 16 | 在真实器件数据上零误报 | 真实放置器件的板子只报真实问题 | `PreFlightReal_Clean` 只报 1 条缺板框；4 个器件名字/封装/引脚数全部正确 | ✅ 已达成 |
 | 17 | 缺陷注入能被逐个捕获 | 三类缺陷各自命中且无多余类型 | `PreFlightReal_Faults` 恰好报 4 类，与注入清单一致 | ✅ 已达成 |
+| 18 | DRC 未分类规则不静默丢弃 | 未命中映射表时标注「未分类」并列出原 ruleName | 已实现并写入术语定义 | ✅ 已达成 |
+| 19 | 有跳过项时强制「结论不完整」 | 优先级高于致命，不给整体通过结论 | 已实现，`report.conclusion()` 单一来源 | ✅ 已达成 |
+| 20 | 报告不含本地路径/密钥 | 绝对路径占位符 + 写盘前脱敏 + 自动扫描 | `tests/test_sensitive.py` 6 个断言 | ✅ 已达成 |
 
 > 未达成的条目故意保留在这里而不是删掉。**一份敢写真话的验收表，比一份全绿的表更可信。**
 
@@ -535,6 +642,8 @@ Anthropic 消息格式不同，单独有一个 `AnthropicProvider`。未收录�
 | 不做 DFM 工艺检查 | 线宽/间距/孔环等不查 | 嘉立创自有 DFM 检查已覆盖，重复做没有价值 |
 | 符号数引脚按整份 SYMBOL 文档统计 | 若一个文档含多个 PART 可能偏大 | 目前样本均为单 PART；遇到真实多 PART 文档需细化 |
 | 样本工程是脚本生成的 | 结构合法但不保证能被编辑器完美打开 | 用途是解析器/检查器的回归测试样本，不是给板厂生产的 |
+| **未连接焊盘未在真实客户端工程上验证** | 该检查器目前只在脚本样本 `fixtures/unconnected` 上验证过 | 我们尝试用 `pcb_Document.importChanges()` 把原理图同步进 PCB，API 返回 `true` 但 `pcb_PrimitiveComponent.getAll()` 仍为 0、PCB 文件里也没有 `COMPONENT`/`PAD_NET` 记录——属于"假成功"。真实工程侧还需找到正确触发方式 |
+| 引脚数相同但编号错位查不出 | 只比数量，不比引脚名/编号映射 | 映射比对需要解析符号引脚表与封装焊盘号，属当前范围外的细化 |
 
 ---
 
