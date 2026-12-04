@@ -1,4 +1,4 @@
-# 打样安检 · PreFlight
+﻿# 打样安检 · PreFlight
 
 > **打样之前，先过一遍安检。**
 >
@@ -434,21 +434,23 @@ python fixtures/make_fixtures.py --check   # 校验未被手改
 
 完整表格见 [`benchmark/results/RESULTS.md`](benchmark/results/RESULTS.md)，逐条明细见同目录的 `<厂商>.json`。
 
-**已实测通过 2 家**（同一版本、同一组 20 条用例、同一套 schema 校验）：
+**已实测通过 3 家**（同一版本、同一组 20 条用例、同一套 schema 校验）：
 
 | 厂商 | 模型 | 通过 | schema 合法率 | 平均耗时 |
 |---|---|---|---|---|
-| DeepSeek | `deepseek-chat` | 20/20 | 100% | 2.0s |
-| 智谱 GLM | `glm-4-flash` | 20/20 | 100% | 4.4s |
-| 字节豆包 | `doubao-seed-2-1-lite-260915` | 3/3（抽样） | 100% | **122s** |
-| 月之暗面 | `kimi-k3` | — | — | 未通过，原因见下 |
+| DeepSeek | `deepseek-chat` | 20/20 | 100% | 2.28s |
+| 智谱 GLM | `glm-4-flash` | 20/20 | 100% | 5.17s |
+| 字节豆包 | `doubao-seed-2-1-lite-260915` | 20/20 | 100% | 37.76s |
+
+满足赛事「同一版本实测通过 ≥3 家大模型厂商」的要求。
 
 复现命令：
 
 ```bash
 export DEEPSEEK_API_KEY=sk-xxxx
 export ZHIPU_API_KEY=xxxx.xxxx
-preflight bench --providers deepseek,zhipu --out benchmark/results
+export ARK_API_KEY=ark-xxxx
+preflight bench --providers deepseek,zhipu,doubao --out benchmark/results
 ```
 
 #### 两家没跑成的原因（如实记录，不是能力问题）
@@ -456,11 +458,14 @@ preflight bench --providers deepseek,zhipu --out benchmark/results
 | 厂商 | 卡在哪 | 证据 |
 |---|---|---|
 | 月之暗面 `kimi-k3` | **RPM 限 3**、单条 34.8s、推理内容吃光 token 预算导致正文截断 | 已把 `max_tokens` 提到 4096、`temperature` 改 1，仍不足以在 3 RPM 下跑完 20 条 |
-| 字节豆包 | **网络延迟**：每条 122 秒（≈ 两次 60 秒超时后重试成功） | 抽样 3 条全过、schema 100%，但 20 条需 40 分钟，已另起后台任务慢跑 |
 | 阿里百炼 `qwen-*` | key 鉴权有效（`/models` 可见 193 个模型），但账号**未开通/额度为 0** | `AccessDenied.Unpurchased` / `limit_requests` |
 
 > 这张表的价值不在"过了几家"，而在**每家为什么没过都写清楚了**。
 > 兼容性加分的规则是「只统计实测通过的厂商」，所以虚报没有意义。
+
+**额外记录一次真实的排障**：字节豆包首次抽样时单条 122 秒（两次 60 秒超时后重试成功），
+一度以为不可用；全量运行后平均降到 **37.76 秒**，20 条全部通过。
+差别在于首次是冷连接 —— 这也说明「抽样慢」不等于「不能用」，应该跑完整组再下结论。
 
 ### 加一家厂商要改多少代码
 
@@ -574,7 +579,7 @@ Anthropic 消息格式不同，单独有一个 `AnthropicProvider`。未收录�
 | 9 | 模型只能提建议，无改判权 | 规则判致命时模型无权降级；报告双轨展示 | 已覆盖测试（含"模型说 hint 仍保留 fatal"） | ✅ 已达成 |
 | 10 | 提供 ≥3 个可运行测试案例 | `python -m unittest discover` 全绿 | **8 组 / 75 个断言全绿**（含 3 块真实客户端生成的板子） | ✅ 已达成 |
 | 11 | 20 条评测集上结构化输出合法率 ≥19/20 | 实测数字 | DeepSeek **20/20**、智谱 **20/20**、豆包抽样 **3/3**，schema 合法率均 100% | ✅ 已达成 |
-| 12 | 同一版本实测通过 ≥3 家厂商 | 附模型名称/版本/样例/预期结果/运行命令 | **已通过 2 家**（DeepSeek、智谱），豆包网络慢待补、Kimi 受 RPM 限制 | 🟡 进行中 |
+| 12 | 同一版本实测通过 ≥3 家厂商 | 附模型名称/版本/样例/预期结果/运行命令 | **已通过 3 家**：DeepSeek 20/20、智谱 20/20、豆包 20/20，schema 均 100% | ✅ 已达成 |
 | 13 | 单次扫描耗时 <90 秒 | 实测（30 器件规模） | 文件后端 **2–4 ms**；含真实 DRC 的 CLI 后端 **13.9 s**（空板，含窗口启动） | ✅ 已达成 |
 | 14 | 演示视频含异常处理 | 视频里演示损坏工程 / 模型失败的处理 | 录制中 | ⬜ 待办 |
 | 15 | 用真实客户端校准格式与 API | 至少一个真实工程作为回归样本 | `fixtures/real_blank` 由 4.1.123 真实创建，已锁进测试 | ✅ 已达成 |

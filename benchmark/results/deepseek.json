@@ -7,8 +7,8 @@
   "total": 20,
   "pass_rate": 1.0,
   "schema_rate": 1.0,
-  "avg_duration_s": 2.285,
-  "total_duration_s": 45.696,
+  "avg_duration_s": 2.278,
+  "total_duration_s": 45.557,
   "error": "",
   "cases": [
     {
@@ -18,8 +18,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "fatal",
-      "title": "R1 第 2 脚悬空，I2C 上拉电阻实际未接入",
-      "duration_s": 2.914,
+      "title": "R1 第2脚悬空，I2C上拉电阻实际未接入SDA",
+      "duration_s": 2.235,
       "reason": ""
     },
     {
@@ -30,7 +30,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "C1 两个焊盘均无网络，电容完全悬空",
-      "duration_s": 2.693,
+      "duration_s": 2.814,
       "reason": ""
     },
     {
@@ -41,7 +41,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "U2 第 7 脚（RX）未分配网络，处于悬空状态",
-      "duration_s": 2.97,
+      "duration_s": 2.039,
       "reason": ""
     },
     {
@@ -52,7 +52,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "RN1 排阻 3 个焊盘悬空，I2C 上拉可能失效",
-      "duration_s": 2.253,
+      "duration_s": 2.85,
       "reason": ""
     },
     {
@@ -62,8 +62,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "fatal",
-      "title": "电感L1的1脚悬空，只有2脚接VOUT",
-      "duration_s": 2.03,
+      "title": "电感L1的1脚焊盘无网络，处于悬空状态",
+      "duration_s": 2.283,
       "reason": ""
     },
     {
@@ -74,7 +74,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "U2 符号 8 脚但封装只有 6 个焊盘",
-      "duration_s": 2.127,
+      "duration_s": 2.321,
       "reason": ""
     },
     {
@@ -85,7 +85,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "Q3 符号 3 脚，SOT23 封装只有 2 个焊盘",
-      "duration_s": 2.321,
+      "duration_s": 2.437,
       "reason": ""
     },
     {
@@ -95,8 +95,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "fatal",
-      "title": "J1 符号 6 脚对封装 10 焊盘，编号错位",
-      "duration_s": 3.184,
+      "title": "J1符号6脚对封装10焊盘，编号错位",
+      "duration_s": 2.291,
       "reason": ""
     },
     {
@@ -107,7 +107,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "U5符号48脚但封装仅32焊盘，引脚数不匹配",
-      "duration_s": 1.412,
+      "duration_s": 1.809,
       "reason": ""
     },
     {
@@ -118,7 +118,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "U9 引用的封装在工程中不存在",
-      "duration_s": 1.704,
+      "duration_s": 2.317,
       "reason": ""
     },
     {
@@ -129,7 +129,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "位号 R1 被两个 0603 电阻同时占用",
-      "duration_s": 2.367,
+      "duration_s": 2.166,
       "reason": ""
     },
     {
@@ -140,7 +140,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "位号 C7 被 3 个 0603 电容重复占用",
-      "duration_s": 1.687,
+      "duration_s": 1.72,
       "reason": ""
     },
     {
@@ -151,7 +151,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "位号 U1 被 LDO 和 MCU 两个器件重复占用",
-      "duration_s": 2.432,
+      "duration_s": 2.246,
       "reason": ""
     },
     {
@@ -162,7 +162,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "C-0603 电容缺少位号，BOM 与坐标文件将漏掉该器件",
-      "duration_s": 2.172,
+      "duration_s": 1.841,
       "reason": ""
     },
     {
@@ -172,8 +172,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "fatal",
-      "title": "R-0603 器件位号为空，BOM 与坐标文件将漏掉该器件",
-      "duration_s": 2.41,
+      "title": "R-0603[000091] 缺少位号，BOM 与坐标文件将漏掉该器件",
+      "duration_s": 2.487,
       "reason": ""
     },
     {
@@ -183,8 +183,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "fatal",
-      "title": "PCB 缺少板框，无法确定板子外形尺寸",
-      "duration_s": 2.17,
+      "title": "PCB 缺少板框，板厂无法确定切割外形",
+      "duration_s": 2.125,
       "reason": ""
     },
     {
@@ -194,8 +194,8 @@
       "severity_ok": true,
       "keywords_ok": true,
       "severity": "yield",
-      "title": "PCB 存在 3 个板框，板厂只接受一个闭合外框",
-      "duration_s": 1.757,
+      "title": "PCB 上存在 3 个板框，板厂只接受一个闭合外框",
+      "duration_s": 2.2,
       "reason": ""
     },
     {
@@ -206,7 +206,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "SW1 六个焊盘中有四个未分配网络",
-      "duration_s": 3.005,
+      "duration_s": 2.882,
       "reason": ""
     },
     {
@@ -217,7 +217,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "D2符号2脚对封装3焊盘，引脚数不匹配",
-      "duration_s": 2.334,
+      "duration_s": 2.439,
       "reason": ""
     },
     {
@@ -228,7 +228,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "位号 L2 被两个电感器件重复占用",
-      "duration_s": 1.754,
+      "duration_s": 2.054,
       "reason": ""
     }
   ]

@@ -7,8 +7,8 @@
   "total": 20,
   "pass_rate": 1.0,
   "schema_rate": 1.0,
-  "avg_duration_s": 4.843,
-  "total_duration_s": 96.868,
+  "avg_duration_s": 5.171,
+  "total_duration_s": 103.421,
   "error": "",
   "cases": [
     {
@@ -19,7 +19,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "R1 焊盘未连接",
-      "duration_s": 6.835,
+      "duration_s": 4.114,
       "reason": ""
     },
     {
@@ -30,7 +30,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "C1 焊盘未连接",
-      "duration_s": 3.646,
+      "duration_s": 4.837,
       "reason": ""
     },
     {
@@ -41,7 +41,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "U2 焊盘未连接",
-      "duration_s": 4.807,
+      "duration_s": 3.714,
       "reason": ""
     },
     {
@@ -52,7 +52,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "RN1 焊盘未连接",
-      "duration_s": 5.108,
+      "duration_s": 5.52,
       "reason": ""
     },
     {
@@ -63,7 +63,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "L1 焊盘未连接",
-      "duration_s": 5.924,
+      "duration_s": 4.483,
       "reason": ""
     },
     {
@@ -74,7 +74,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "U2 封装焊盘数与引脚数不匹配",
-      "duration_s": 5.714,
+      "duration_s": 6.302,
       "reason": ""
     },
     {
@@ -85,7 +85,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "Q3引脚数与焊盘数不匹配",
-      "duration_s": 6.279,
+      "duration_s": 6.982,
       "reason": ""
     },
     {
@@ -96,7 +96,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "J1 引脚数与焊盘数不匹配",
-      "duration_s": 3.944,
+      "duration_s": 4.392,
       "reason": ""
     },
     {
@@ -107,7 +107,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "U5 封装焊盘数与引脚数不匹配",
-      "duration_s": 3.831,
+      "duration_s": 5.953,
       "reason": ""
     },
     {
@@ -118,7 +118,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "U9 封装文档缺失",
-      "duration_s": 5.084,
+      "duration_s": 5.785,
       "reason": ""
     },
     {
@@ -129,7 +129,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "R1位号重复",
-      "duration_s": 4.161,
+      "duration_s": 5.395,
       "reason": ""
     },
     {
@@ -140,7 +140,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "C7位号重复",
-      "duration_s": 2.683,
+      "duration_s": 2.947,
       "reason": ""
     },
     {
@@ -151,7 +151,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "U1位号重复",
-      "duration_s": 5.097,
+      "duration_s": 3.692,
       "reason": ""
     },
     {
@@ -162,7 +162,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "器件C-0603[000004]缺少位号",
-      "duration_s": 4.084,
+      "duration_s": 5.894,
       "reason": ""
     },
     {
@@ -173,7 +173,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "器件R-0603[000091]缺少位号",
-      "duration_s": 5.885,
+      "duration_s": 6.533,
       "reason": ""
     },
     {
@@ -184,7 +184,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "板框缺失",
-      "duration_s": 4.661,
+      "duration_s": 4.241,
       "reason": ""
     },
     {
@@ -195,7 +195,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "PCB板框过多",
-      "duration_s": 4.163,
+      "duration_s": 3.324,
       "reason": ""
     },
     {
@@ -206,7 +206,7 @@
       "keywords_ok": true,
       "severity": "yield",
       "title": "SW1 焊盘未连接",
-      "duration_s": 5.712,
+      "duration_s": 5.963,
       "reason": ""
     },
     {
@@ -217,7 +217,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "LED-RGB引脚数与焊盘数不匹配",
-      "duration_s": 4.075,
+      "duration_s": 6.135,
       "reason": ""
     },
     {
@@ -228,7 +228,7 @@
       "keywords_ok": true,
       "severity": "fatal",
       "title": "位号 L2 重号",
-      "duration_s": 5.175,
+      "duration_s": 7.214,
       "reason": ""
     }
   ]
