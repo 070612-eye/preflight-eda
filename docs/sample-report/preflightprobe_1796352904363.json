@@ -1,0 +1,168 @@
+{
+  "project": {
+    "path": "fixtures/real_blank",
+    "name": "preflightprobe_1796352904363"
+  },
+  "generated_at": "2026-12-04T11:03:58+08:00",
+  "tool_version": "0.1.0",
+  "mode": "cli",
+  "duration_s": 13.675,
+  "counts": {
+    "fatal": 1,
+    "yield": 0,
+    "hint": 0
+  },
+  "stats": {
+    "mode_note": "使用 CLI 后端（D:\\lceda-pro\\lceda-pro.exe）",
+    "checks_run": [
+      "board_outline",
+      "designator",
+      "footprint",
+      "unconnected",
+      "drc"
+    ],
+    "check_timings": {
+      "board_outline": 0.0002,
+      "designator": 0.0001,
+      "footprint": 0.0,
+      "unconnected": 0.0,
+      "drc": 11.2383
+    },
+    "explain": {
+      "total": 1,
+      "explained": 0,
+      "degraded": 1,
+      "escalated": 0,
+      "provider": "",
+      "model": "",
+      "errors": []
+    },
+    "documents": {
+      "BLOB": 1,
+      "DEVICE": 1,
+      "PANEL": 1,
+      "PCB": 1,
+      "SCH_PAGE": 1,
+      "SYMBOL": 1
+    },
+    "records": {
+      "ATTR": 69,
+      "ELE_PLACEHOLDER": 8,
+      "DOCHEAD": 6,
+      "META": 5,
+      "BLOB": 1,
+      "CANVAS": 1,
+      "COMPONENT": 1,
+      "OBJ": 1,
+      "PART": 1,
+      "TABLE": 1
+    },
+    "components": {
+      "schematic": 0,
+      "pcb": 0,
+      "annotation_excluded": 1
+    },
+    "parse_warnings": [],
+    "parse_warning_count": 0,
+    "check_meta": {
+      "drc": {
+        "boards": [
+          {
+            "pcb": "PCB1",
+            "state": "passed",
+            "totalCount": 0,
+            "failedItems": 0,
+            "groups": [
+              {
+                "name": "Clearance Error",
+                "count": 0
+              },
+              {
+                "name": "Clearance Error in the same footprint",
+                "count": 0
+              },
+              {
+                "name": "Physical Error",
+                "count": 0
+              },
+              {
+                "name": "Differential Pair Error",
+                "count": 0
+              },
+              {
+                "name": "Connection Error",
+                "count": 0
+              },
+              {
+                "name": "Netlist Error",
+                "count": 0
+              },
+              {
+                "name": "Panel Interference",
+                "count": 0
+              },
+              {
+                "name": "Creepage Error",
+                "count": 0
+              }
+            ]
+          }
+        ],
+        "schematic": {
+          "ok": true,
+          "passed": true,
+          "pageUuid": "792b31f08c2c30ae"
+        },
+        "notes": []
+      }
+    }
+  },
+  "skipped": [
+    {
+      "check": "designator",
+      "reason": "工程里没有找到任何器件实例"
+    },
+    {
+      "check": "footprint",
+      "reason": "既没有原理图文档，也没有封装文档，无法比对"
+    },
+    {
+      "check": "unconnected",
+      "reason": "工程里没有 PCB 器件实例，无法检查焊盘网络"
+    }
+  ],
+  "problems": [
+    {
+      "code": "BOARD_OUTLINE_MISSING",
+      "subject": "pcb1.epcb2",
+      "severity": "fatal",
+      "severity_label": "致命",
+      "title": "缺少板框，板厂无法生产",
+      "explain": "PCB 里找不到板框（外形轮廓），也就没有「要切多大一块板」的信息。板厂收到这样的文件会直接拒单，或者按最外缘胡乱裁切，做出来的板子形状不对。",
+      "fix": "在 PCB 编辑器里切到『板框/Board Outline』层，用折线工具画一个闭合外框；或选中已有图形右键『转换为板框』。",
+      "degraded": true,
+      "degrade_reason": "未启用大模型（规则兜底文案）",
+      "check": "board_outline",
+      "detail": "PCB 中找不到板框（layerId=11 的 POLY 记录）",
+      "facts": {
+        "pcb_doc": "36afef7e54d0ecdf",
+        "pcb_file": "pcb1.epcb2"
+      },
+      "evidence": {
+        "source": "cli",
+        "probe": "board_outline",
+        "command": "preflight scan \"fixtures/real_blank\" --only board_outline --json --no-llm",
+        "locator": {
+          "file": "pcb\\pcb1.epcb2",
+          "doc": "36afef7e54d0ecdf",
+          "line": 1
+        },
+        "response_excerpt": {
+          "outline_polys": 0,
+          "searched": "POLY with layerId==11"
+        },
+        "payload_sha256": "7cb689dbf13bfb09f5b126add2d7dfe27cabc119447cdbf3d1801b5a8d8907b1"
+      }
+    }
+  ]
+}

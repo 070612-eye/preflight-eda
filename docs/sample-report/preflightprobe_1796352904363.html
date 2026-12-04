@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打样安检报告 · preflightprobe_1796352904363</title><style>
+:root{--bg:#0f1115;--card:#171a21;--fg:#e6e8ee;--dim:#9aa3b2;--line:#252a34;
+--fatal:#ff5c5c;--yield:#ffb020;--hint:#6b7a90;--ok:#3ecf8e;--accent:#4a8cff}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px;background:var(--bg);color:var(--fg);
+font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:26px}
+.cards{display:flex;gap:12px;margin:0 0 8px;flex-wrap:wrap}
+.card{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:16px 18px}
+.card .n{font-size:30px;font-weight:700;line-height:1.1}
+.card .l{font-size:12px;color:var(--dim);margin-top:4px}
+.card.fatal .n{color:var(--fatal)}.card.yield .n{color:var(--yield)}
+.card.hint .n{color:var(--hint)}.card.ok .n{color:var(--ok)}
+.verdict{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:14px 18px;margin:18px 0 26px;font-size:14px}
+.verdict b{color:var(--fatal)}
+h2{font-size:17px;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.item{background:var(--card);border:1px solid var(--line);border-left-width:4px;
+border-radius:10px;padding:14px 16px;margin:10px 0}
+.item.fatal{border-left-color:var(--fatal)}
+.item.yield{border-left-color:var(--yield)}
+.item.hint{border-left-color:var(--hint)}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.badge.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.badge.yield{background:rgba(255,176,32,.15);color:var(--yield)}
+.badge.hint{background:rgba(107,122,144,.2);color:var(--hint)}
+.title{font-weight:600}
+.meta{font-size:12px;color:var(--dim);margin-top:6px;font-family:ui-monospace,Consolas,monospace}
+p{margin:8px 0}
+.fix{color:var(--ok)}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:12px;color:var(--accent);outline:none}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;
+overflow:auto;font-size:12px;line-height:1.5;color:#c8d0dc}
+.tag{display:inline-block;font-size:11px;color:var(--dim);border:1px solid var(--line);
+border-radius:6px;padding:1px 7px;margin-right:6px}
+.skipped{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.3);
+border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13px}
+table.checks{width:100%;border-collapse:collapse;font-size:13px;
+background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.checks th{text-align:left;padding:9px 12px;background:#12151b;color:var(--dim);
+font-weight:600;font-size:12px;border-bottom:1px solid var(--line)}
+table.checks td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.checks tr:last-child td{border-bottom:none}
+table.checks td.num{text-align:right;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600}
+.chip.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+.chip.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.chip.hint{background:rgba(107,122,144,.2);color:var(--hint)}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+color:var(--dim);font-size:12px}
+</style></head>
+<body><div class="wrap">
+  <h1>打样安检报告 · preflightprobe_1796352904363</h1>
+  <div class="sub">
+    工程：fixtures/real_blank · 生成时间：2026-12-04T11:03:58+08:00
+    · 后端：cli · 耗时 13.67s
+  </div>
+
+  <div class="cards">
+    <div class="card fatal"><div class="n">1</div><div class="l">🔴 致命</div></div>
+    <div class="card yield"><div class="n">0</div><div class="l">🟡 影响良率</div></div>
+    <div class="card hint"><div class="n">0</div><div class="l">⚪ 建议</div></div>
+    <div class="card ok"><div class="n">1</div><div class="l">问题总计</div></div>
+  </div>
+
+  <div class="verdict"><b>先别下单：有致命问题，改完再打样。</b></div>
+
+  <h2>检查项执行情况</h2><table class="checks"><thead><tr><th>检查项</th><th>状态</th><th>说明</th><th>耗时</th></tr></thead><tbody><tr><td><code>board_outline</code></td><td><span class="chip fatal">发现问题</span></td><td>1 条</td><td class='num'>0.00s</td></tr><tr><td><code>designator</code></td><td><span class="chip hint">跳过</span></td><td>工程里没有找到任何器件实例</td><td class='num'>0.00s</td></tr><tr><td><code>footprint</code></td><td><span class="chip hint">跳过</span></td><td>既没有原理图文档，也没有封装文档，无法比对</td><td class='num'>0.00s</td></tr><tr><td><code>unconnected</code></td><td><span class="chip hint">跳过</span></td><td>工程里没有 PCB 器件实例，无法检查焊盘网络</td><td class='num'>0.00s</td></tr><tr><td><code>drc</code></td><td><span class="chip ok">通过</span></td><td>state=passed　违规 0 条　规则失败 0 条</td><td class='num'>11.24s</td></tr></tbody></table>
+
+  <h2>🔴 致命 · 1 条</h2>
+  <div class="item fatal">
+    <div class="head">
+      <span class="badge fatal">致命</span>
+      <span class="title">缺少板框，板厂无法生产</span>
+    </div>
+    <div class="meta">BOARD_OUTLINE_MISSING · pcb1.epcb2<span class="tag">未解读 · 未启用大模型（规则兜底文案）</span></div>
+    <p>PCB 里找不到板框（外形轮廓），也就没有「要切多大一块板」的信息。板厂收到这样的文件会直接拒单，或者按最外缘胡乱裁切，做出来的板子形状不对。</p>
+    <p class="fix"><b>怎么改：</b>在 PCB 编辑器里切到『板框/Board Outline』层，用折线工具画一个闭合外框；或选中已有图形右键『转换为板框』。</p>
+    <details>
+      <summary>证据：这条结论是怎么算出来的（可自行复跑）</summary>
+      <p><span class="tag">来源 cli</span><span class="tag">探针 board_outline</span></p>
+      <pre>preflight scan &quot;fixtures/real_blank&quot; --only board_outline --json --no-llm</pre>
+      <p style="color:var(--dim);font-size:12px">探针返回摘要：</p>
+      <pre>{
+  &quot;outline_polys&quot;: 0,
+  &quot;searched&quot;: &quot;POLY with layerId==11&quot;
+}</pre>
+      <p class="meta">定位：{&quot;file&quot;: &quot;pcb\\pcb1.epcb2&quot;, &quot;doc&quot;: &quot;36afef7e54d0ecdf&quot;, &quot;line&quot;: 1}</p>
+    </details>
+  </div>
+  <h2>⚠️ 已跳过 3 项检查</h2><div class="skipped"><div><b>designator</b>：工程里没有找到任何器件实例</div><div><b>footprint</b>：既没有原理图文档，也没有封装文档，无法比对</div><div><b>unconnected</b>：工程里没有 PCB 器件实例，无法检查焊盘网络</div></div>
+
+  <div class="foot">
+    检查项：board_outline、designator、footprint、unconnected、drc<br>
+    解释模型：未启用（规则兜底文案）<br>
+    降级条目：1 / 1
+    （降级=未经过模型解读，使用规则兜底文案，不影响结论本身）<br>
+    工具：preflight 0.1.0 ·
+    本报告由确定性检查生成，每条结论均附可复现命令。
+  </div>
+</div></body></html>

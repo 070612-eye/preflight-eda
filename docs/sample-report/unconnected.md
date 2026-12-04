@@ -1,12 +1,24 @@
 # 打样安检报告 · unconnected
 
 - 工程：`fixtures/unconnected`
-- 生成时间：2026-12-04T10:41:33+08:00
+- 生成时间：2026-12-04T11:03:44+08:00
 - 后端：`file`　耗时：0.00s
 
 | 致命 | 影响良率 | 建议 | 总计 |
 |---:|---:|---:|---:|
 | 2 | 0 | 0 | 2 |
+
+## 检查项执行情况
+
+| 检查项 | 状态 | 说明 |
+|---|---|---|
+| `board_outline` | 通过 | — |
+| `designator` | 通过 | — |
+| `footprint` | 通过 | — |
+| `unconnected` | 发现问题 | 2 条 |
+| `drc` | 跳过 | 需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未启用 CLI 后端时跳过（跳过 ≠ 通过，不代表工程没问题） |
+
+> 「跳过」不等于「通过」：环境不具备时检查没有执行，不能推断工程没问题。
 
 ## 🔴 致命（2）
 
@@ -80,7 +92,7 @@ preflight scan "fixtures/unconnected" --only unconnected --json --no-llm
 
 ## ⚠️ 已跳过的检查（1）
 
-- **drc**：需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未检测到可运行 CLI 时跳过（不是失败，也不代表通过）
+- **drc**：需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未启用 CLI 后端时跳过（跳过 ≠ 通过，不代表工程没问题）
 
 ---
 检查项：board_outline, designator, footprint, unconnected, drc　降级条目：2/2

@@ -65,6 +65,17 @@ overflow:auto;font-size:12px;line-height:1.5;color:#c8d0dc}
 border-radius:6px;padding:1px 7px;margin-right:6px}
 .skipped{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.3);
 border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13px}
+table.checks{width:100%;border-collapse:collapse;font-size:13px;
+background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.checks th{text-align:left;padding:9px 12px;background:#12151b;color:var(--dim);
+font-weight:600;font-size:12px;border-bottom:1px solid var(--line)}
+table.checks td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.checks tr:last-child td{border-bottom:none}
+table.checks td.num{text-align:right;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600}
+.chip.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+.chip.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.chip.hint{background:rgba(107,122,144,.2);color:var(--hint)}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
 color:var(--dim);font-size:12px}
 """
@@ -85,6 +96,80 @@ def _json_block(obj: Any, limit: int = 2400) -> str:
     if len(text) > limit:
         text = text[:limit] + "\n… （已截断，完整内容见证据文件）"
     return _esc(text)
+
+
+def _check_status_rows(report: Report) -> list[dict[str, Any]]:
+    """汇总每个检查项的执行情况。
+
+    这张表解决一个很容易被误解的问题：
+    「报告里没有 DRC 相关问题」到底是**DRC 通过了**，还是**DRC 根本没跑**？
+    必须让读者一眼分清 通过 / 有问题 / 跳过 三种状态。
+    """
+    stats = report.stats or {}
+    counts: dict[str, int] = {}
+    for p in report.problems:
+        counts[p.finding.check] = counts.get(p.finding.check, 0) + 1
+
+    skipped = {s.check: s.reason for s in report.skipped}
+    meta = stats.get("check_meta") or {}
+    timings = stats.get("check_timings") or {}
+
+    rows: list[dict[str, Any]] = []
+    for check in stats.get("checks_run", []):
+        if check in skipped:
+            status = "跳过"
+            tone = "hint"
+            detail = skipped[check]
+        elif counts.get(check):
+            status = "发现问题"
+            tone = "fatal"
+            detail = f"{counts[check]} 条"
+        else:
+            status = "通过"
+            tone = "ok"
+            detail = "—"
+
+        if check == "drc":
+            drc = meta.get("drc") or {}
+            boards = drc.get("boards") or []
+            if boards:
+                b = boards[0]
+                detail = (
+                    f"state={b.get('state')}　违规 {b.get('totalCount')} 条"
+                    f"　规则失败 {b.get('failedItems')} 条"
+                )
+            elif drc.get("schematic"):
+                sch = drc["schematic"]
+                detail = f"原理图 DRC 通过={sch.get('passed')}"
+
+        rows.append({
+            "check": check,
+            "status": status,
+            "tone": tone,
+            "detail": detail,
+            "seconds": timings.get(check),
+        })
+    return rows
+
+
+def _render_check_table_html(report: Report) -> str:
+    rows = _check_status_rows(report)
+    if not rows:
+        return ""
+    body = []
+    for r in rows:
+        secs = f"{r['seconds']:.2f}s" if isinstance(r["seconds"], (int, float)) else "—"
+        body.append(
+            f"<tr><td><code>{_esc(r['check'])}</code></td>"
+            f'<td><span class="chip {r["tone"]}">{_esc(r["status"])}</span></td>'
+            f"<td>{_esc(r['detail'])}</td><td class='num'>{_esc(secs)}</td></tr>"
+        )
+    return (
+        "<h2>检查项执行情况</h2>"
+        '<table class="checks"><thead><tr>'
+        "<th>检查项</th><th>状态</th><th>说明</th><th>耗时</th>"
+        "</tr></thead><tbody>" + "".join(body) + "</tbody></table>"
+    )
 
 
 def _render_item(p: Problem) -> str:
@@ -187,6 +272,8 @@ def render_html(report: Report, title: str | None = None) -> str:
 
   <div class="verdict"><b>{_esc(verdict)}</b></div>
 
+  {_render_check_table_html(report)}
+
   {''.join(sections)}
   {skipped_html}
 
@@ -222,6 +309,18 @@ def render_markdown(report: Report) -> str:
         f"| {counts['fatal']} | {counts['yield']} | {counts['hint']} | {len(report.problems)} |"
     )
     lines.append("")
+
+    rows = _check_status_rows(report)
+    if rows:
+        lines.append("## 检查项执行情况")
+        lines.append("")
+        lines.append("| 检查项 | 状态 | 说明 |")
+        lines.append("|---|---|---|")
+        for r in rows:
+            lines.append(f"| `{r['check']}` | {r['status']} | {r['detail']} |")
+        lines.append("")
+        lines.append("> 「跳过」不等于「通过」：环境不具备时检查没有执行，不能推断工程没问题。")
+        lines.append("")
 
     for sev in SEVERITY_ORDER:
         group = [p for p in report.sorted_problems() if p.severity == sev]

@@ -3,7 +3,7 @@
     "path": "fixtures/unconnected",
     "name": "unconnected"
   },
-  "generated_at": "2026-12-04T10:41:33+08:00",
+  "generated_at": "2026-12-04T11:03:44+08:00",
   "tool_version": "0.1.0",
   "mode": "file",
   "duration_s": 0.003,
@@ -25,7 +25,7 @@
       "board_outline": 0.0,
       "designator": 0.0001,
       "footprint": 0.0,
-      "unconnected": 0.0002,
+      "unconnected": 0.0001,
       "drc": 0.0
     },
     "explain": {
@@ -59,15 +59,17 @@
     },
     "components": {
       "schematic": 4,
-      "pcb": 4
+      "pcb": 4,
+      "annotation_excluded": 0
     },
     "parse_warnings": [],
-    "parse_warning_count": 0
+    "parse_warning_count": 0,
+    "check_meta": {}
   },
   "skipped": [
     {
       "check": "drc",
-      "reason": "需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未检测到可运行 CLI 时跳过（不是失败，也不代表通过）"
+      "reason": "需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未启用 CLI 后端时跳过（跳过 ≠ 通过，不代表工程没问题）"
     }
   ],
   "problems": [
