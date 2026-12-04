@@ -108,12 +108,16 @@ class RealFaultyBoardTests(unittest.TestCase):
         self.assertEqual(dups[0].severity, Severity.FATAL)
 
     def test_unannotated_designator_detected(self) -> None:
-        """位号被清空后会回落到器件默认值 `C?`，应报"未标注"而不是"没有位号"。"""
+        """位号被清空后会回落到器件默认值 `C?`，应报"未标注"而不是"没有位号"。
+
+        严重度按立项书口径为**影响良率**：未标注是正常的中间状态，
+        而重号/缺号才是必然冲突（那两条才是致命）。
+        """
         unannotated = [
             p for p in self.report.problems if p.code == "UNANNOTATED_DESIGNATOR"
         ]
         self.assertTrue(unannotated, "注入的空位号未检出")
-        self.assertEqual(unannotated[0].severity, Severity.FATAL)
+        self.assertEqual(unannotated[0].severity, Severity.YIELD)
         self.assertIn("?", unannotated[0].facts["designator_raw"])
 
     def test_pin_pad_mismatch_detected(self) -> None:

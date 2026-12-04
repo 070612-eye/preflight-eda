@@ -53,14 +53,23 @@ table.checks td.num{text-align:right;color:var(--dim);font-family:ui-monospace,C
 .chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600}
 .chip.ok{background:rgba(62,207,142,.15);color:var(--ok)}
 .chip.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.badge.label{background:rgba(74,140,255,.18);color:var(--accent)}
 .chip.hint{background:rgba(107,122,144,.2);color:var(--hint)}
+.dual{margin:8px 0 2px;padding:7px 11px;border-radius:8px;
+background:rgba(74,140,255,.08);border:1px solid rgba(74,140,255,.25);font-size:13px}
+.dual b{color:var(--fg)}
+.dual b.sug{color:var(--accent)}
+.dual .hint-text{color:var(--dim);font-size:12px}
+.incomplete{background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.35);
+border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px}
+.incomplete b{color:var(--fatal)}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
 color:var(--dim);font-size:12px}
 </style></head>
 <body><div class="wrap">
   <h1>打样安检报告 · unconnected</h1>
   <div class="sub">
-    工程：fixtures/unconnected · 生成时间：2026-12-04T11:03:44+08:00
+    工程：fixtures/unconnected · 生成时间：2026-12-04T12:04:37+08:00
     · 后端：file · 耗时 0.00s
   </div>
 
@@ -71,7 +80,8 @@ color:var(--dim);font-size:12px}
     <div class="card ok"><div class="n">2</div><div class="l">问题总计</div></div>
   </div>
 
-  <div class="verdict"><b>先别下单：有致命问题，改完再打样。</b></div>
+  <div class="verdict"><b>结论不完整：已发现 2 条致命问题，且仍有 1 项检查未执行</b></div>
+  <div class="incomplete"><b>⚠️ 结论不完整：</b>本次有 <b>1</b> 项检查未执行（原因见下方「已跳过」）。这些项的结果未知，不能据此推断工程没问题。</div>
 
   <h2>检查项执行情况</h2><table class="checks"><thead><tr><th>检查项</th><th>状态</th><th>说明</th><th>耗时</th></tr></thead><tbody><tr><td><code>board_outline</code></td><td><span class="chip ok">通过</span></td><td>—</td><td class='num'>0.00s</td></tr><tr><td><code>designator</code></td><td><span class="chip ok">通过</span></td><td>—</td><td class='num'>0.00s</td></tr><tr><td><code>footprint</code></td><td><span class="chip ok">通过</span></td><td>—</td><td class='num'>0.00s</td></tr><tr><td><code>unconnected</code></td><td><span class="chip fatal">发现问题</span></td><td>2 条</td><td class='num'>0.00s</td></tr><tr><td><code>drc</code></td><td><span class="chip hint">跳过</span></td><td>需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未启用 CLI 后端时跳过（跳过 ≠ 通过，不代表工程没问题）</td><td class='num'>0.00s</td></tr></tbody></table>
 
@@ -82,6 +92,7 @@ color:var(--dim);font-size:12px}
       <span class="title">C1 的全部焊盘没有网络</span>
     </div>
     <div class="meta">UNCONNECTED_PAD · C1<span class="tag">未解读 · 未启用大模型（规则兜底文案）</span></div>
+    
     <p>这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。</p>
     <p class="fix"><b>怎么改：</b>回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。</p>
     <details>
@@ -111,6 +122,7 @@ color:var(--dim);font-size:12px}
       <span class="title">R1 的部分焊盘没有网络</span>
     </div>
     <div class="meta">UNCONNECTED_PAD · R1<span class="tag">未解读 · 未启用大模型（规则兜底文案）</span></div>
+    
     <p>这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。</p>
     <p class="fix"><b>怎么改：</b>回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。</p>
     <details>

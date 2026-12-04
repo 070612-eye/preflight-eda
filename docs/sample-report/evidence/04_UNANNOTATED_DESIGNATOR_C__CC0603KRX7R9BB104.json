@@ -1,0 +1,32 @@
+{
+  "index": 4,
+  "code": "UNANNOTATED_DESIGNATOR",
+  "subject": "C?（CC0603KRX7R9BB104）",
+  "severity": "yield",
+  "evidence": {
+    "source": "file",
+    "probe": "designator",
+    "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only designator --json --no-llm",
+    "locator": {
+      "file": "sch\\Schematic1\\p1.esch2",
+      "line": 326,
+      "doc": "792b31f08c2c30ae",
+      "record_id": "208151d5a1d8b50c"
+    },
+    "response_excerpt": {
+      "component_id": "208151d5a1d8b50c",
+      "device": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "designator": "C?",
+      "component_type": "SCH_PAGE"
+    },
+    "payload_sha256": "5fc8fa75a0673442b2a75b96cabde9ac2cf646f19c5e4a4298d981d886ce6e02"
+  },
+  "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only designator --json --no-llm",
+  "locator": {
+    "file": "sch\\Schematic1\\p1.esch2",
+    "line": 326,
+    "doc": "792b31f08c2c30ae",
+    "record_id": "208151d5a1d8b50c"
+  }
+}

@@ -4,9 +4,9 @@
   "subject": "pcb1.epcb2",
   "severity": "fatal",
   "evidence": {
-    "source": "cli",
+    "source": "file",
     "probe": "board_outline",
-    "command": "preflight scan \"fixtures/real_blank\" --only board_outline --json --no-llm",
+    "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only board_outline --json --no-llm",
     "locator": {
       "file": "pcb\\pcb1.epcb2",
       "doc": "36afef7e54d0ecdf",
@@ -18,7 +18,7 @@
     },
     "payload_sha256": "7cb689dbf13bfb09f5b126add2d7dfe27cabc119447cdbf3d1801b5a8d8907b1"
   },
-  "command": "preflight scan \"fixtures/real_blank\" --only board_outline --json --no-llm",
+  "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only board_outline --json --no-llm",
   "locator": {
     "file": "pcb\\pcb1.epcb2",
     "doc": "36afef7e54d0ecdf",

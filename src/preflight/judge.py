@@ -117,7 +117,10 @@ rule(
 rule(
     Rule(
         code="UNANNOTATED_DESIGNATOR",
-        severity=Severity.FATAL,
+        # 立项目标写明：仅"位号未分配"判影响良率，只有重号/缺号判致命。
+        # 理由：未标注是一个正常的中间状态，嘉立创EDA 在导出时还会再拦一次；
+        # 而重号/缺号是已经产生冲突，必然贴错或漏贴。
+        severity=Severity.YIELD,
         title=lambda f: f"位号未标注：{f.subject}",
         explain=lambda f: (
             "这个器件还停留在器件库给的默认位号（末尾带问号），说明全图『标注』没做过。"
@@ -210,13 +213,29 @@ rule(
 # -- DRC --------------------------------------------------------------------
 
 #: DRC 的 violation 里**没有严重度字段**（实测 4.1.123），只有 ruleName。
-#: 所以按规则名映射。分类依据：
-#:   Connection / Netlist  -> 电气连接层面错了，板子一定不通
-#:   其余（间距/物理/爬电/差分/拼板）-> 可制造性或工艺问题，属良率范畴
-DRC_FATAL_RULES = {
-    "connection error",
-    "netlist error",
+#:
+#: 按规则名映射，分三档：
+#:   Connection / Netlist            -> 电气连接层面错了，板子一定不通
+#:   间距/物理/爬电/差分/拼板干涉     -> 可制造性或工艺问题，属良率范畴
+#:   其余（未命中映射表）             -> 归「未分类」，**不静默丢弃**，
+#:                                      严重度按影响良率计，报告显著标注并列出原始 ruleName
+#:
+#: 立项目标 2 明确要求「命中不到映射表的规则名单独归类为『未分类』」。
+DRC_FATAL_RULES = {"connection error", "netlist error"}
+DRC_YIELD_RULES = {
+    "clearance error",
+    "clearance error in the same footprint",
+    "physical error",
+    "differential pair error",
+    "creepage error",
+    "panel interference",
+    "import changes",
 }
+
+
+def drc_rule_is_known(rule_name: str) -> bool:
+    key = (rule_name or "").strip().lower()
+    return key in DRC_FATAL_RULES or key in DRC_YIELD_RULES
 
 
 def _drc_severity(f: Finding) -> Severity:
@@ -297,7 +316,7 @@ _FALLBACK = Rule(
 def judge(finding: Finding) -> Problem:
     """把一条 Finding 判定成一个 Problem（使用规则兜底文案）。"""
     r = RULES.get(finding.code, _FALLBACK)
-    return Problem(
+    problem = Problem(
         finding=finding,
         severity=r.resolve_severity(finding),
         title=r.title(finding),
@@ -306,6 +325,13 @@ def judge(finding: Finding) -> Problem:
         degraded=True,
         degrade_reason="未启用大模型（规则兜底文案）",
     )
+    # DRC 规则名未命中映射表 -> 打「未分类」标签（不是严重度，只是提示）
+    if finding.code == "DRC_VIOLATION":
+        rule_name = str(finding.facts.get("rule_name") or "")
+        if not drc_rule_is_known(rule_name):
+            problem.labels.append("未分类")
+            problem.title = f"未分类 DRC 规则：{rule_name or '(空)'}（{finding.subject}）"
+    return problem
 
 
 def judge_all(findings: list[Finding]) -> list[Problem]:

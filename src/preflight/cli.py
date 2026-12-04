@@ -125,14 +125,17 @@ def _print_summary(report: Report, args: argparse.Namespace) -> None:
     print(f"  合计           {total}")
     print()
 
-    if counts["fatal"]:
-        print("先别下单：有致命问题，改完再打样。")
-    elif counts["yield"]:
-        print("可以打样，但建议先处理下面这些，能少一次返工。")
-    elif total:
-        print("没有致命问题，可以直接打样。")
+    from .report import conclusion
+
+    verdict, tone = conclusion(report)
+    if tone == "fatal":
+        print(verdict)
+    elif tone == "yield":
+        print(verdict)
+    elif tone == "hint":
+        print(verdict)
     else:
-        print("本次检查未发现问题。")
+        print(verdict)
     print()
 
     for p in report.sorted_problems():

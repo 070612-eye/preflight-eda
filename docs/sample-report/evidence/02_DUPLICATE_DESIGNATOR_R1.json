@@ -1,0 +1,40 @@
+{
+  "index": 2,
+  "code": "DUPLICATE_DESIGNATOR",
+  "subject": "R1",
+  "severity": "fatal",
+  "evidence": {
+    "source": "file",
+    "probe": "designator",
+    "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only designator --json --no-llm",
+    "locator": {
+      "file": "sch\\Schematic1\\p1.esch2",
+      "line": 326,
+      "doc": "792b31f08c2c30ae",
+      "record_id": "9accc7f8248e33b7"
+    },
+    "response_excerpt": {
+      "designator": "R1",
+      "occurrences": [
+        {
+          "component_id": "9accc7f8248e33b7",
+          "device": "0603WAF1001T5E",
+          "doc": "SCH_PAGE"
+        },
+        {
+          "component_id": "3d00f578eff4a8b9",
+          "device": "0603WAF1002T5E",
+          "doc": "SCH_PAGE"
+        }
+      ]
+    },
+    "payload_sha256": "dae1b59d5b50647a599ff390e6e857d1d8eacc389e4400648480fb3ec3764295"
+  },
+  "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only designator --json --no-llm",
+  "locator": {
+    "file": "sch\\Schematic1\\p1.esch2",
+    "line": 326,
+    "doc": "792b31f08c2c30ae",
+    "record_id": "9accc7f8248e33b7"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "index": 3,
+  "code": "PIN_PAD_COUNT_MISMATCH",
+  "subject": "R1",
+  "severity": "fatal",
+  "evidence": {
+    "source": "file",
+    "probe": "footprint",
+    "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only footprint --json --no-llm",
+    "locator": {
+      "file": "sch\\Schematic1\\p1.esch2",
+      "line": 52,
+      "symbol_doc": "748ce6bf2bac2010",
+      "footprint_doc": "19d42d061cdb60ef"
+    },
+    "response_excerpt": {
+      "designator": "R1",
+      "symbol_pins": 2,
+      "footprint_pads": 8,
+      "pin_records": [
+        "e3",
+        "e7"
+      ],
+      "pad_records": [
+        "e25",
+        "e26",
+        "e27",
+        "e28",
+        "e29",
+        "e30",
+        "e31",
+        "e32"
+      ]
+    },
+    "payload_sha256": "15bd113eb7ce0143a2edebeb0fc841a5da015329f03dc3f0d24f6cb67f3dd8b5"
+  },
+  "command": "preflight scan \"fixtures/PreFlightReal_Faults\" --only footprint --json --no-llm",
+  "locator": {
+    "file": "sch\\Schematic1\\p1.esch2",
+    "line": 52,
+    "symbol_doc": "748ce6bf2bac2010",
+    "footprint_doc": "19d42d061cdb60ef"
+  }
+}

@@ -59,7 +59,8 @@ class ExplainStats:
             "total": self.total,
             "explained": self.explained,
             "degraded": self.degraded,
-            "escalated": self.escalated,
+            # 规则判定与模型建议不一致的条数（只作展示，不改变判定）
+            "disagreed": self.escalated,
             "provider": self.provider,
             "model": self.model,
             "errors": self.errors[:10],
@@ -70,33 +71,38 @@ _FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 def _extract_json(text: str) -> dict[str, Any]:
-    """从模型输出里抠出第一个 JSON 对象。容忍 markdown 围栏和前后废话。"""
+    """从模型输出里抠出第一个 JSON 对象。
+
+    实测踩到的坑：模型经常返回「JSON + 一堆后续解释」或「两个 JSON 拼在一起」。
+    早期实现取第一个 `{` 到最后一个 `}`，遇到后面还有内容时反而必然失败
+    （`Extra data: line 1 column N`）。
+
+    正确做法是用 `JSONDecoder.raw_decode`：它只解析开头那个完整的 JSON 值，
+    后面的内容直接忽略。再配合逐个 `{` 位置尝试，能容忍前面有废话。
+    """
     text = (text or "").strip()
     if not text:
         raise SchemaError("模型返回空内容")
 
+    # 先试 markdown 围栏里的内容
     m = _FENCE_RE.search(text)
-    if m:
-        text = m.group(1)
+    candidates = [m.group(1)] if m else []
+    candidates.append(text)
 
-    try:
-        obj = json.loads(text)
-        if isinstance(obj, dict):
-            return obj
-    except json.JSONDecodeError:
-        pass
-
-    # 退化策略：找第一个 { 到最后一个 }
-    start, end = text.find("{"), text.rfind("}")
-    if start != -1 and end > start:
-        try:
-            obj = json.loads(text[start : end + 1])
+    decoder = json.JSONDecoder()
+    for chunk in candidates:
+        start = chunk.find("{")
+        while start != -1:
+            try:
+                obj, _end = decoder.raw_decode(chunk, start)
+            except json.JSONDecodeError:
+                start = chunk.find("{", start + 1)
+                continue
             if isinstance(obj, dict):
                 return obj
-        except json.JSONDecodeError as exc:
-            raise SchemaError(f"无法解析模型返回的 JSON：{exc}") from exc
+            start = chunk.find("{", start + 1)
 
-    raise SchemaError(f"模型返回里找不到 JSON 对象：{text[:200]}")
+    raise SchemaError(f"模型返回里找不到合法 JSON 对象：{text[:200]}")
 
 
 class Explainer:
@@ -160,15 +166,14 @@ class Explainer:
 
     def _apply(self, problem: Problem, data: dict[str, str], *, from_cache: bool) -> None:
         suggested = Severity(data["severity"])
-        original = problem.severity
-        # 只允许升级，不允许降级
-        if suggested.rank < original.rank:
-            problem.severity = suggested
-            if suggested != original:
-                self.stats.escalated += 1
-        elif suggested.rank > original.rank:
-            # 模型想降级 -> 忽略，保留规则的判定
-            pass
+
+        # 立项目标：「最终严重度只由确定性规则决定。模型可以提出建议升级为致命，
+        # 但没有改判权；报告双轨展示。」
+        # 因此这里**只记录建议，绝不修改 problem.severity**。
+        # 漏报比误报危险，虚报同样会稀释「致命」这个标签——两个方向都不交给模型。
+        problem.model_suggestion = suggested
+        if suggested != problem.severity:
+            self.stats.escalated += 1
 
         problem.title = data["title"]
         problem.explain = data["explain"]

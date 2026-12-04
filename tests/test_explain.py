@@ -140,15 +140,37 @@ class ExplainerTests(unittest.TestCase):
 
         self.assertEqual(problem.severity, Severity.FATAL, "模型无权把致命降级为建议")
 
-    def test_model_can_escalate_to_fatal(self) -> None:
+    def test_model_suggestion_does_not_change_severity(self) -> None:
+        """立项目标：模型可以提「建议升级为致命」，但**没有改判权**。
+
+        最终严重度仍以规则判定为准，报告双轨展示。
+        旧的实现会真的把 severity 改成 FATAL —— 那是与立项书冲突的，已修正。
+        """
         provider = MockProvider(responses=[_good("fatal", "这个脚其实是主供电")])
         explainer = Explainer(self.project, provider)
         problem = self._yield_problem()
 
         explainer.run([problem])
 
-        self.assertEqual(problem.severity, Severity.FATAL, "模型应能把警告升级为致命")
-        self.assertEqual(explainer.stats.escalated, 1)
+        self.assertEqual(
+            problem.severity, Severity.YIELD, "规则判定为影响良率，模型无权改判"
+        )
+        self.assertEqual(
+            problem.model_suggestion, Severity.FATAL, "模型建议应被记录下来用于双轨展示"
+        )
+        self.assertTrue(problem.has_disagreement, "双轨不一致应可被报告识别")
+
+    def test_model_cannot_downgrade_either(self) -> None:
+        """降级同样无权：规则判致命，模型说"建议" → 严重度仍是致命。"""
+        provider = MockProvider(responses=[_good("hint", "没什么影响")])
+        explainer = Explainer(self.project, provider)
+        problem = self._fatal_problem()
+
+        explainer.run([problem])
+
+        self.assertEqual(problem.severity, Severity.FATAL)
+        self.assertEqual(problem.model_suggestion, Severity.HINT)
+        self.assertTrue(problem.has_disagreement)
 
     # -- 整体不崩 -----------------------------------------------------------
 

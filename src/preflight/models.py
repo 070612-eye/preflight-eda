@@ -108,6 +108,17 @@ class Problem:
     fix: str  # 修复建议
     degraded: bool = False  # True 表示 LLM 未参与，文案由规则模板兜底
     degrade_reason: str = ""
+    #: 模型认为应当升级到哪一级。**只作展示，不改变 severity**。
+    #: 立项目标里写明「模型可以提出建议升级，但没有改判权」，实现必须一致。
+    model_suggestion: "Severity | None" = None
+    #: 附加标签，例如 DRC 规则名未命中映射表时的「未分类」。
+    #: 「未分类」不是严重度，只是提示该规则未被识别，不能被静默丢弃。
+    labels: list[str] = field(default_factory=list)
+
+    @property
+    def has_disagreement(self) -> bool:
+        """规则判定与模型建议是否不一致（报告双轨展示用）。"""
+        return self.model_suggestion is not None and self.model_suggestion != self.severity
 
     @property
     def code(self) -> str:
@@ -128,6 +139,11 @@ class Problem:
             "subject": self.subject,
             "severity": self.severity.value,
             "severity_label": self.severity.label,
+            "model_suggestion": (
+                self.model_suggestion.value if self.model_suggestion else None
+            ),
+            "has_disagreement": self.has_disagreement,
+            "labels": list(self.labels),
             "title": self.title,
             "explain": self.explain,
             "fix": self.fix,

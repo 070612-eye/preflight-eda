@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +76,16 @@ table.checks td.num{text-align:right;color:var(--dim);font-family:ui-monospace,C
 .chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600}
 .chip.ok{background:rgba(62,207,142,.15);color:var(--ok)}
 .chip.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.badge.label{background:rgba(74,140,255,.18);color:var(--accent)}
 .chip.hint{background:rgba(107,122,144,.2);color:var(--hint)}
+.dual{margin:8px 0 2px;padding:7px 11px;border-radius:8px;
+background:rgba(74,140,255,.08);border:1px solid rgba(74,140,255,.25);font-size:13px}
+.dual b{color:var(--fg)}
+.dual b.sug{color:var(--accent)}
+.dual .hint-text{color:var(--dim);font-size:12px}
+.incomplete{background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.35);
+border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px}
+.incomplete b{color:var(--fatal)}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
 color:var(--dim);font-size:12px}
 """
@@ -85,6 +95,43 @@ _VERDICT = {
     "yield": "可以打样，但下面这些问题建议先处理，能少一次返工。",
     "hint": "没有发现致命问题，可以直接打样。",
 }
+
+
+def conclusion(report: Report) -> tuple[str, str]:
+    """整体结论（单一来源）。
+
+    历史上 HTML 模板与命令行摘要各写了一份判定逻辑，结果改了报告没改终端，
+    终端还显示「先别下单」而报告已经显示「结论不完整」。这里收敛成一处。
+
+    优先级（立项书第五节）：跳过 > 致命 > 影响良率 > 通过。
+    「存在跳过项时必须显著标注结论不完整，禁止给出整体通过结论」——
+    所以跳过优先于一切，哪怕同时发现了致命问题。
+    """
+    counts = report.counts()
+    skipped_n = len(report.skipped)
+
+    if skipped_n:
+        if counts["fatal"]:
+            return (
+                f"结论不完整：已发现 {counts['fatal']} 条致命问题，"
+                f"且仍有 {skipped_n} 项检查未执行",
+                "fatal",
+            )
+        return (
+            f"结论不完整：{skipped_n} 项检查未执行，不能给出整体通过结论",
+            "hint",
+        )
+    if counts["fatal"]:
+        return (
+            f"整体结论：不建议下单 —— 存在 {counts['fatal']} 条致命问题。",
+            "fatal",
+        )
+    if counts["yield"]:
+        return (
+            f"整体结论：可下单但有风险 —— 存在 {counts['yield']} 条影响良率的问题。",
+            "yield",
+        )
+    return ("整体结论：通过 —— 本次启用的检查项均未发现问题。", "ok")
 
 
 def _esc(x: Any) -> str:
@@ -178,6 +225,17 @@ def _render_item(p: Problem) -> str:
     degraded = (
         f'<span class="tag">未解读 · {_esc(p.degrade_reason)}</span>' if p.degraded else ""
     )
+    # 双轨展示：规则判定与模型建议不一致时，并列显示，不改变结论
+    dual = ""
+    if p.has_disagreement and p.model_suggestion is not None:
+        dual = (
+            f'<div class="dual">规则判定：<b>{_esc(p.severity.label)}</b>'
+            f'　｜　模型建议：<b class="sug">{_esc(p.model_suggestion.label)}</b>'
+            f'　<span class="hint-text">（仅建议，不改判）</span></div>'
+        )
+    labels_html = "".join(
+        f'<span class="badge label">{_esc(x)}</span>' for x in p.labels
+    )
     evidence_html = ""
     if ev is not None:
         evidence_html = f"""
@@ -193,10 +251,11 @@ def _render_item(p: Problem) -> str:
     return f"""
   <div class="item {sev}">
     <div class="head">
-      <span class="badge {sev}">{_esc(p.severity.label)}</span>
+      <span class="badge {sev}">{_esc(p.severity.label)}</span>{labels_html}
       <span class="title">{_esc(p.title)}</span>
     </div>
     <div class="meta">{_esc(p.code)} · {_esc(p.subject)}{degraded}</div>
+    {dual}
     <p>{_esc(p.explain)}</p>
     <p class="fix"><b>怎么改：</b>{_esc(p.fix)}</p>{evidence_html}
   </div>"""
@@ -207,15 +266,16 @@ def render_html(report: Report, title: str | None = None) -> str:
     total = len(report.problems)
     headline = title or f"打样安检报告 · {report.project_name}"
 
-    if counts["fatal"]:
-        verdict = _VERDICT["fatal"]
-        vclass = "fatal"
-    elif counts["yield"]:
-        verdict = _VERDICT["yield"]
-        vclass = "yield"
-    else:
-        verdict = _VERDICT["hint"]
-        vclass = "ok"
+    skipped_n = len(report.skipped)
+    verdict, vclass = conclusion(report)
+
+    incomplete_html = ""
+    if skipped_n:
+        incomplete_html = (
+            '<div class="incomplete"><b>⚠️ 结论不完整：</b>'
+            f"本次有 <b>{skipped_n}</b> 项检查未执行（原因见下方「已跳过」）。"
+            "这些项的结果未知，不能据此推断工程没问题。</div>"
+        )
 
     sections = []
     for sev in SEVERITY_ORDER:
@@ -226,12 +286,20 @@ def render_html(report: Report, title: str | None = None) -> str:
         sections.extend(_render_item(p) for p in group)
 
     if not total:
+        if skipped_n:
+            title = f"已执行的 {len(report.stats.get('checks_run', [])) - skipped_n} 项检查未发现问题"
+            note = (
+                "但仍有检查项未执行，结果未知。**这不等于工程没问题**，"
+                "请先解决「已跳过」列表里的环境问题后重跑。"
+            )
+        else:
+            title = "本次检查未发现问题"
+            note = "注意：这只代表本次启用的检查项都通过了，不代表工程一定没问题。"
         sections.append(
             '<div class="item hint"><div class="head">'
-            '<span class="badge hint">通过</span>'
-            '<span class="title">本次检查未发现问题</span></div>'
-            '<p>注意：这只代表本次启用的检查项都通过了，'
-            "不代表工程一定没问题。检查范围见页面末尾。</p></div>"
+            f'<span class="badge hint">{"结论不完整" if skipped_n else "通过"}</span>'
+            f'<span class="title">{_esc(title)}</span></div>'
+            f"<p>{_esc(note)}</p></div>"
         )
 
     skipped_html = ""
@@ -271,6 +339,7 @@ def render_html(report: Report, title: str | None = None) -> str:
   </div>
 
   <div class="verdict"><b>{_esc(verdict)}</b></div>
+  {incomplete_html}
 
   {_render_check_table_html(report)}
 
@@ -310,6 +379,18 @@ def render_markdown(report: Report) -> str:
     )
     lines.append("")
 
+    if report.skipped:
+        lines.append(
+            f"> ⚠️ **结论不完整**：本次有 {len(report.skipped)} 项检查未执行"
+            "（原因见文末），这些项结果未知，不能据此推断工程没问题。"
+        )
+        lines.append("")
+
+    # 整体结论（与 HTML / 命令行共用同一实现，避免分叉）
+    verdict, _tone = conclusion(report)
+    lines.append(f"**{verdict}**")
+    lines.append("")
+
     rows = _check_status_rows(report)
     if rows:
         lines.append("## 检查项执行情况")
@@ -335,6 +416,12 @@ def render_markdown(report: Report) -> str:
             if p.degraded:
                 lines.append("")
                 lines.append(f"> 未解读：{p.degrade_reason}")
+            if p.has_disagreement and p.model_suggestion is not None:
+                lines.append("")
+                lines.append(
+                    f"> 规则判定：**{p.severity.label}**　｜　"
+                    f"模型建议：**{p.model_suggestion.label}**（仅建议，不改判）"
+                )
             lines.append("")
             lines.append(p.explain)
             lines.append("")
@@ -378,6 +465,33 @@ def render_markdown(report: Report) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 敏感信息脱敏
+# ---------------------------------------------------------------------------
+
+#: 公开仓库的硬要求（立项目标 11）：报告里不得出现本地绝对路径、账号目录、密钥。
+_SENSITIVE_PATTERNS: tuple[tuple[str, str], ...] = (
+    (r"C:\\+Users\\+[^\"'\\\s]+", "<USER_HOME>"),
+    (r"[A-Za-z]:\\+(?:Program Files|Windows|ProgramData)[^\"'\s]*", "<SYSTEM_PATH>"),
+    (r"/Users/[^\"'/\s]+", "<USER_HOME>"),
+    (r"/home/[^\"'/\s]+", "<USER_HOME>"),
+    (r"sk-[A-Za-z0-9_\-]{16,}", "<REDACTED_KEY>"),
+    (r"(?i)(api[_-]?key\s*[:=]\s*)[\"'][^\"']{12,}[\"']", r"\1\"<REDACTED_KEY>\""),
+)
+
+
+def scrub_sensitive(text: str) -> str:
+    """把报告文本里的本地路径与密钥替换成占位符。
+
+    这是"入库前最后一道闸"：即使前面某处漏了，写盘前也会被替换掉。
+    对应立项书第十节的风险应对「公开仓库泄露本地路径或模型密钥」。
+    """
+    out = text
+    for pattern, repl in _SENSITIVE_PATTERNS:
+        out = re.sub(pattern, repl, out)
+    return out
+
+
+# ---------------------------------------------------------------------------
 # 落盘
 # ---------------------------------------------------------------------------
 
@@ -395,17 +509,20 @@ def write_report(
 
     if "html" in formats:
         path = out_dir / f"{stem}.html"
-        path.write_text(render_html(report), encoding="utf-8", newline="\n")
+        path.write_text(scrub_sensitive(render_html(report)), encoding="utf-8", newline="\n")
         written["html"] = path
     if "md" in formats:
         path = out_dir / f"{stem}.md"
-        path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
+        path.write_text(
+            scrub_sensitive(render_markdown(report)), encoding="utf-8", newline="\n"
+        )
         written["md"] = path
     if "json" in formats:
         path = json_path or (out_dir / f"{stem}.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n",
+            scrub_sensitive(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+            + "\n",
             encoding="utf-8",
             newline="\n",
         )
@@ -434,7 +551,7 @@ def write_evidence(report: Report, evidence_dir: Path) -> list[Path]:
         safe = _safe_stem(f"{idx:02d}_{p.code}_{p.subject}")[:80]
         path = evidence_dir / f"{safe}.json"
         path.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            scrub_sensitive(json.dumps(payload, ensure_ascii=False, indent=2)) + "\n",
             encoding="utf-8",
             newline="\n",
         )

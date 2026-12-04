@@ -12,11 +12,46 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Protocol
 
 from ..eprj3 import Project
 from ..errors import CheckSkipped
 from ..models import Evidence, Finding
+
+
+#: 报告中绝对路径的占位符。
+#:
+#: 立项目标 11：报告内嵌的可复现命令**不得包含用户绝对路径、账号目录或任何密钥**，
+#: 统一使用仓库相对路径或占位符——否则公开仓库会泄露本地目录结构。
+PROJECT_PLACEHOLDER = "<PROJECT>"
+
+
+def display_project_arg(arg: str) -> str:
+    """把工程路径转成可以安全写进报告的形态。
+
+    相对路径原样保留（这样命令仍然可直接运行，我们的样张都是这种）；
+    绝对路径替换为占位符，避免泄露 `C:\\Users\\<用户名>\\...` 这类信息。
+
+    注意：Windows 上 `Path("/home/x").is_absolute()` 是 False（没有盘符），
+    但它明显是 rooted path，同样不能进报告。所以要额外检查前导分隔符与盘符。
+    """
+    if not arg:
+        return PROJECT_PLACEHOLDER
+    text = str(arg)
+    try:
+        path = Path(text)
+    except (TypeError, ValueError):
+        return PROJECT_PLACEHOLDER
+
+    looks_absolute = (
+        path.is_absolute()
+        or bool(path.drive)
+        or text.startswith(("/", "\\", "~"))
+    )
+    if looks_absolute:
+        return PROJECT_PLACEHOLDER
+    return text.replace("\\", "/")
 
 
 @dataclass
@@ -31,7 +66,8 @@ class CheckContext:
 
     def evidence_command(self, check_id: str) -> str:
         """生成一条可复现的命令（不带 LLM，保证确定性）。"""
-        return f'preflight scan "{self.project_arg}" --only {check_id} --json --no-llm'
+        shown = display_project_arg(self.project_arg)
+        return f'preflight scan "{shown}" --only {check_id} --json --no-llm'
 
     def make_evidence(
         self,
