@@ -1,0 +1,12 @@
+# 统一使用 LF 换行。
+# `.eprj3` 系列文件格式要求行尾必须是 LF，CRLF 会导致解析失败，
+# 所以这里强制规范化，避免在 Windows 上协作时踩坑。
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.exe binary
+*.zip binary
+*.ico binary

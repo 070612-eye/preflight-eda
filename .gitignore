@@ -1,0 +1,15 @@
+# 目录结构说明见 README.md
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+out/
+reports/
+.evidence-cache/
+.env
+*.local.json
+.DS_Store
+Thumbs.db

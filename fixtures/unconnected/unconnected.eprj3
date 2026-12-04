@@ -1,0 +1,6 @@
+{
+  "name": "unconnected",
+  "title": "未连接板：R1 的 2 脚没有网络、C1 两个脚都悬空",
+  "format": "EPRJ3",
+  "generator": "preflight-eda fixtures"
+}

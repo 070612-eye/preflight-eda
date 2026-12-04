@@ -1,0 +1,6 @@
+{
+  "name": "clean",
+  "title": "干净板：所有检查应全部通过",
+  "format": "EPRJ3",
+  "generator": "preflight-eda fixtures"
+}

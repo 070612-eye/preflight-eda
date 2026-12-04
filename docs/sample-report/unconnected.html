@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打样安检报告 · unconnected</title><style>
+:root{--bg:#0f1115;--card:#171a21;--fg:#e6e8ee;--dim:#9aa3b2;--line:#252a34;
+--fatal:#ff5c5c;--yield:#ffb020;--hint:#6b7a90;--ok:#3ecf8e;--accent:#4a8cff}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px;background:var(--bg);color:var(--fg);
+font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:26px}
+.cards{display:flex;gap:12px;margin:0 0 8px;flex-wrap:wrap}
+.card{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:16px 18px}
+.card .n{font-size:30px;font-weight:700;line-height:1.1}
+.card .l{font-size:12px;color:var(--dim);margin-top:4px}
+.card.fatal .n{color:var(--fatal)}.card.yield .n{color:var(--yield)}
+.card.hint .n{color:var(--hint)}.card.ok .n{color:var(--ok)}
+.verdict{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:14px 18px;margin:18px 0 26px;font-size:14px}
+.verdict b{color:var(--fatal)}
+h2{font-size:17px;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.item{background:var(--card);border:1px solid var(--line);border-left-width:4px;
+border-radius:10px;padding:14px 16px;margin:10px 0}
+.item.fatal{border-left-color:var(--fatal)}
+.item.yield{border-left-color:var(--yield)}
+.item.hint{border-left-color:var(--hint)}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.badge.fatal{background:rgba(255,92,92,.15);color:var(--fatal)}
+.badge.yield{background:rgba(255,176,32,.15);color:var(--yield)}
+.badge.hint{background:rgba(107,122,144,.2);color:var(--hint)}
+.title{font-weight:600}
+.meta{font-size:12px;color:var(--dim);margin-top:6px;font-family:ui-monospace,Consolas,monospace}
+p{margin:8px 0}
+.fix{color:var(--ok)}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:12px;color:var(--accent);outline:none}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;
+overflow:auto;font-size:12px;line-height:1.5;color:#c8d0dc}
+.tag{display:inline-block;font-size:11px;color:var(--dim);border:1px solid var(--line);
+border-radius:6px;padding:1px 7px;margin-right:6px}
+.skipped{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.3);
+border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13px}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+color:var(--dim);font-size:12px}
+</style></head>
+<body><div class="wrap">
+  <h1>打样安检报告 · unconnected</h1>
+  <div class="sub">
+    工程：fixtures/unconnected · 生成时间：2026-12-04T10:41:33+08:00
+    · 后端：file · 耗时 0.00s
+  </div>
+
+  <div class="cards">
+    <div class="card fatal"><div class="n">2</div><div class="l">🔴 致命</div></div>
+    <div class="card yield"><div class="n">0</div><div class="l">🟡 影响良率</div></div>
+    <div class="card hint"><div class="n">0</div><div class="l">⚪ 建议</div></div>
+    <div class="card ok"><div class="n">2</div><div class="l">问题总计</div></div>
+  </div>
+
+  <div class="verdict"><b>先别下单：有致命问题，改完再打样。</b></div>
+
+  <h2>🔴 致命 · 2 条</h2>
+  <div class="item fatal">
+    <div class="head">
+      <span class="badge fatal">致命</span>
+      <span class="title">C1 的全部焊盘没有网络</span>
+    </div>
+    <div class="meta">UNCONNECTED_PAD · C1<span class="tag">未解读 · 未启用大模型（规则兜底文案）</span></div>
+    <p>这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。</p>
+    <p class="fix"><b>怎么改：</b>回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。</p>
+    <details>
+      <summary>证据：这条结论是怎么算出来的（可自行复跑）</summary>
+      <p><span class="tag">来源 file</span><span class="tag">探针 unconnected</span></p>
+      <pre>preflight scan &quot;fixtures/unconnected&quot; --only unconnected --json --no-llm</pre>
+      <p style="color:var(--dim);font-size:12px">探针返回摘要：</p>
+      <pre>{
+  &quot;designator&quot;: &quot;C1&quot;,
+  &quot;pads&quot;: [
+    {
+      &quot;pad&quot;: &quot;1&quot;,
+      &quot;net&quot;: null
+    },
+    {
+      &quot;pad&quot;: &quot;2&quot;,
+      &quot;net&quot;: null
+    }
+  ]
+}</pre>
+      <p class="meta">定位：{&quot;file&quot;: &quot;pcb\\PCB1.epcb2&quot;, &quot;line&quot;: 1, &quot;doc&quot;: &quot;d000000000000002&quot;, &quot;record_id&quot;: &quot;e300000000000003&quot;}</p>
+    </details>
+  </div>
+  <div class="item fatal">
+    <div class="head">
+      <span class="badge fatal">致命</span>
+      <span class="title">R1 的部分焊盘没有网络</span>
+    </div>
+    <div class="meta">UNCONNECTED_PAD · R1<span class="tag">未解读 · 未启用大模型（规则兜底文案）</span></div>
+    <p>这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。</p>
+    <p class="fix"><b>怎么改：</b>回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。</p>
+    <details>
+      <summary>证据：这条结论是怎么算出来的（可自行复跑）</summary>
+      <p><span class="tag">来源 file</span><span class="tag">探针 unconnected</span></p>
+      <pre>preflight scan &quot;fixtures/unconnected&quot; --only unconnected --json --no-llm</pre>
+      <p style="color:var(--dim);font-size:12px">探针返回摘要：</p>
+      <pre>{
+  &quot;designator&quot;: &quot;R1&quot;,
+  &quot;pads&quot;: [
+    {
+      &quot;pad&quot;: &quot;1&quot;,
+      &quot;net&quot;: &quot;3V3&quot;
+    },
+    {
+      &quot;pad&quot;: &quot;2&quot;,
+      &quot;net&quot;: null
+    }
+  ]
+}</pre>
+      <p class="meta">定位：{&quot;file&quot;: &quot;pcb\\PCB1.epcb2&quot;, &quot;line&quot;: 1, &quot;doc&quot;: &quot;d000000000000002&quot;, &quot;record_id&quot;: &quot;e300000000000002&quot;}</p>
+    </details>
+  </div>
+  <h2>⚠️ 已跳过 1 项检查</h2><div class="skipped"><div><b>drc</b>：需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未检测到可运行 CLI 时跳过（不是失败，也不代表通过）</div></div>
+
+  <div class="foot">
+    检查项：board_outline、designator、footprint、unconnected、drc<br>
+    解释模型：未启用（规则兜底文案）<br>
+    降级条目：2 / 2
+    （降级=未经过模型解读，使用规则兜底文案，不影响结论本身）<br>
+    工具：preflight 0.1.0 ·
+    本报告由确定性检查生成，每条结论均附可复现命令。
+  </div>
+</div></body></html>

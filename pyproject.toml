@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preflight-eda"
+version = "0.1.0"
+description = "打样安检 PreFlight —— 打样前的嘉立创EDA工程体检与致命性分级工具"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "PreFlight contributors" }]
+keywords = ["eda", "easyeda", "lceda", "eprj3", "dfm", "agent", "llm"]
+dependencies = []
+
+[project.optional-dependencies]
+# 本项目刻意保持零第三方运行时依赖，以下仅用于开发期可选的增强
+dev = []
+
+[project.scripts]
+preflight = "preflight.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+preflight = ["probes/*.js", "report/*.html", "report/*.css"]

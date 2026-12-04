@@ -1,0 +1,50 @@
+{"type": "DOCHEAD", "ticket": 1, "id": "d000000000000002"}||{"docType": "PCB", "uuid": "d000000000000002"}|
+{"type": "POLY", "ticket": 2, "id": "f1000000000000aa"}||{"layerId": 11, "width": 10, "path": [40, -340, "L", 400, -340, 400, -120, 40, -120, 40, -340], "locked": false, "zIndex": -1, "polyType": "NORMAL"}|
+{"type": "NET", "ticket": 3, "id": "[\"NET\", \"3V3\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 4, "id": "[\"NET\", \"EN\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 5, "id": "[\"NET\", \"GND\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 6, "id": "[\"NET\", \"NC\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 7, "id": "[\"NET\", \"RX\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 8, "id": "[\"NET\", \"SCL\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 9, "id": "[\"NET\", \"SDA\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 10, "id": "[\"NET\", \"TX\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "NET", "ticket": 11, "id": "[\"NET\", \"VBUS\"]"}||{"netType": null, "retLine": true, "isPositiveNet": false}|
+{"type": "COMPONENT", "ticket": 12, "id": "e300000000000001"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"LDO-3V3\", \"source\": \"\", \"uuid\": \"c100000000000001\"}"}}|
+{"type": "ATTR", "ticket": 13, "id": "e300000000000001e15"}||{"parentId": "e300000000000001", "layerId": 3, "key": "Footprint", "value": "b100000000000001"}|
+{"type": "ATTR", "ticket": 14, "id": "e300000000000001e16"}||{"parentId": "e300000000000001", "layerId": 3, "key": "Designator", "value": "U1", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 15, "id": "[\"PAD_NET\", \"e300000000000001\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "VBUS", "padLen": null}|
+{"type": "PAD_NET", "ticket": 16, "id": "[\"PAD_NET\", \"e300000000000001\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "GND", "padLen": null}|
+{"type": "PAD_NET", "ticket": 17, "id": "[\"PAD_NET\", \"e300000000000001\", \"3\", \"e3\"]"}||{"partitionId": "", "padNet": "EN", "padLen": null}|
+{"type": "PAD_NET", "ticket": 18, "id": "[\"PAD_NET\", \"e300000000000001\", \"4\", \"e4\"]"}||{"partitionId": "", "padNet": "NC", "padLen": null}|
+{"type": "PAD_NET", "ticket": 19, "id": "[\"PAD_NET\", \"e300000000000001\", \"5\", \"e5\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "COMPONENT", "ticket": 20, "id": "e300000000000002"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"MCU-8PIN\", \"source\": \"\", \"uuid\": \"c100000000000002\"}"}}|
+{"type": "ATTR", "ticket": 21, "id": "e300000000000002e15"}||{"parentId": "e300000000000002", "layerId": 3, "key": "Footprint", "value": "b100000000000002"}|
+{"type": "ATTR", "ticket": 22, "id": "e300000000000002e16"}||{"parentId": "e300000000000002", "layerId": 3, "key": "Designator", "value": "U2", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 23, "id": "[\"PAD_NET\", \"e300000000000002\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "PAD_NET", "ticket": 24, "id": "[\"PAD_NET\", \"e300000000000002\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "GND", "padLen": null}|
+{"type": "PAD_NET", "ticket": 25, "id": "[\"PAD_NET\", \"e300000000000002\", \"3\", \"e3\"]"}||{"partitionId": "", "padNet": "SDA", "padLen": null}|
+{"type": "PAD_NET", "ticket": 26, "id": "[\"PAD_NET\", \"e300000000000002\", \"4\", \"e4\"]"}||{"partitionId": "", "padNet": "SCL", "padLen": null}|
+{"type": "PAD_NET", "ticket": 27, "id": "[\"PAD_NET\", \"e300000000000002\", \"5\", \"e5\"]"}||{"partitionId": "", "padNet": "GND", "padLen": null}|
+{"type": "PAD_NET", "ticket": 28, "id": "[\"PAD_NET\", \"e300000000000002\", \"6\", \"e6\"]"}||{"partitionId": "", "padNet": "TX", "padLen": null}|
+{"type": "PAD_NET", "ticket": 29, "id": "[\"PAD_NET\", \"e300000000000002\", \"7\", \"e7\"]"}||{"partitionId": "", "padNet": "RX", "padLen": null}|
+{"type": "PAD_NET", "ticket": 30, "id": "[\"PAD_NET\", \"e300000000000002\", \"8\", \"e8\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "COMPONENT", "ticket": 31, "id": "e300000000000003"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"R-0603\", \"source\": \"\", \"uuid\": \"c100000000000004\"}"}}|
+{"type": "ATTR", "ticket": 32, "id": "e300000000000003e15"}||{"parentId": "e300000000000003", "layerId": 3, "key": "Footprint", "value": "b100000000000004"}|
+{"type": "ATTR", "ticket": 33, "id": "e300000000000003e16"}||{"parentId": "e300000000000003", "layerId": 3, "key": "Designator", "value": "R1", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 34, "id": "[\"PAD_NET\", \"e300000000000003\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "PAD_NET", "ticket": 35, "id": "[\"PAD_NET\", \"e300000000000003\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "SDA", "padLen": null}|
+{"type": "COMPONENT", "ticket": 36, "id": "e300000000000004"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"R-0603\", \"source\": \"\", \"uuid\": \"c100000000000004\"}"}}|
+{"type": "ATTR", "ticket": 37, "id": "e300000000000004e15"}||{"parentId": "e300000000000004", "layerId": 3, "key": "Footprint", "value": "b100000000000004"}|
+{"type": "ATTR", "ticket": 38, "id": "e300000000000004e16"}||{"parentId": "e300000000000004", "layerId": 3, "key": "Designator", "value": "R2", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 39, "id": "[\"PAD_NET\", \"e300000000000004\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "PAD_NET", "ticket": 40, "id": "[\"PAD_NET\", \"e300000000000004\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "SCL", "padLen": null}|
+{"type": "COMPONENT", "ticket": 41, "id": "e300000000000005"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"C-0603\", \"source\": \"\", \"uuid\": \"c100000000000005\"}"}}|
+{"type": "ATTR", "ticket": 42, "id": "e300000000000005e15"}||{"parentId": "e300000000000005", "layerId": 3, "key": "Footprint", "value": "b100000000000005"}|
+{"type": "ATTR", "ticket": 43, "id": "e300000000000005e16"}||{"parentId": "e300000000000005", "layerId": 3, "key": "Designator", "value": "C1", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 44, "id": "[\"PAD_NET\", \"e300000000000005\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "PAD_NET", "ticket": 45, "id": "[\"PAD_NET\", \"e300000000000005\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "GND", "padLen": null}|
+{"type": "COMPONENT", "ticket": 46, "id": "e300000000000006"}||{"partitionId": "", "groupId": 0, "layerId": 1, "x": 100.0, "y": -100.0, "angle": 0, "zIndex": -1, "locked": false, "attrs": {"DeviceName": "{\"name\": \"C-0603\", \"source\": \"\", \"uuid\": \"c100000000000005\"}"}}|
+{"type": "ATTR", "ticket": 47, "id": "e300000000000006e15"}||{"parentId": "e300000000000006", "layerId": 3, "key": "Footprint", "value": "b100000000000005"}|
+{"type": "ATTR", "ticket": 48, "id": "e300000000000006e16"}||{"parentId": "e300000000000006", "layerId": 3, "key": "Designator", "value": "C2", "x": 100.0, "y": -100.0}|
+{"type": "PAD_NET", "ticket": 49, "id": "[\"PAD_NET\", \"e300000000000006\", \"1\", \"e1\"]"}||{"partitionId": "", "padNet": "3V3", "padLen": null}|
+{"type": "PAD_NET", "ticket": 50, "id": "[\"PAD_NET\", \"e300000000000006\", \"2\", \"e2\"]"}||{"partitionId": "", "padNet": "GND", "padLen": null}|

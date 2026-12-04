@@ -1,0 +1,6 @@
+{
+  "name": "dup_refdes",
+  "title": "位号错误板：两个 R1 + 一个空位号",
+  "format": "EPRJ3",
+  "generator": "preflight-eda fixtures"
+}

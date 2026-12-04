@@ -1,0 +1,38 @@
+{
+  "index": 1,
+  "code": "UNCONNECTED_PAD",
+  "subject": "C1",
+  "severity": "fatal",
+  "evidence": {
+    "source": "file",
+    "probe": "unconnected",
+    "command": "preflight scan \"fixtures/unconnected\" --only unconnected --json --no-llm",
+    "locator": {
+      "file": "pcb\\PCB1.epcb2",
+      "line": 1,
+      "doc": "d000000000000002",
+      "record_id": "e300000000000003"
+    },
+    "response_excerpt": {
+      "designator": "C1",
+      "pads": [
+        {
+          "pad": "1",
+          "net": null
+        },
+        {
+          "pad": "2",
+          "net": null
+        }
+      ]
+    },
+    "payload_sha256": "4648dcc6bd2bf7ff373d19852e47587a2bff5f12f70b985f52d051ca41f2550f"
+  },
+  "command": "preflight scan \"fixtures/unconnected\" --only unconnected --json --no-llm",
+  "locator": {
+    "file": "pcb\\PCB1.epcb2",
+    "line": 1,
+    "doc": "d000000000000002",
+    "record_id": "e300000000000003"
+  }
+}

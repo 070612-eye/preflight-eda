@@ -1,0 +1,6 @@
+{
+  "name": "pin_mismatch",
+  "title": "封装错配板：U2 符号 8 脚、封装 6 焊盘",
+  "format": "EPRJ3",
+  "generator": "preflight-eda fixtures"
+}

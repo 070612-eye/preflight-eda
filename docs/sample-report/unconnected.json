@@ -1,0 +1,178 @@
+{
+  "project": {
+    "path": "fixtures/unconnected",
+    "name": "unconnected"
+  },
+  "generated_at": "2026-12-04T10:41:33+08:00",
+  "tool_version": "0.1.0",
+  "mode": "file",
+  "duration_s": 0.003,
+  "counts": {
+    "fatal": 2,
+    "yield": 0,
+    "hint": 0
+  },
+  "stats": {
+    "mode_note": "按参数强制使用文件后端",
+    "checks_run": [
+      "board_outline",
+      "designator",
+      "footprint",
+      "unconnected",
+      "drc"
+    ],
+    "check_timings": {
+      "board_outline": 0.0,
+      "designator": 0.0001,
+      "footprint": 0.0,
+      "unconnected": 0.0002,
+      "drc": 0.0
+    },
+    "explain": {
+      "total": 2,
+      "explained": 0,
+      "degraded": 2,
+      "escalated": 0,
+      "provider": "",
+      "model": "",
+      "errors": []
+    },
+    "documents": {
+      "SYMBOL": 4,
+      "DEVICE": 3,
+      "FOOTPRINT": 3,
+      "BLOB": 1,
+      "PCB": 1,
+      "SCH_PAGE": 1
+    },
+    "records": {
+      "ATTR": 32,
+      "DOCHEAD": 13,
+      "META": 12,
+      "PAD": 9,
+      "PIN": 9,
+      "COMPONENT": 8,
+      "PAD_NET": 8,
+      "NET": 6,
+      "PART": 3,
+      "POLY": 1
+    },
+    "components": {
+      "schematic": 4,
+      "pcb": 4
+    },
+    "parse_warnings": [],
+    "parse_warning_count": 0
+  },
+  "skipped": [
+    {
+      "check": "drc",
+      "reason": "需要嘉立创EDA专业版桌面客户端：本检查通过 `lceda-pro invoke` 调用编辑器内置的 DRC。未检测到可运行 CLI 时跳过（不是失败，也不代表通过）"
+    }
+  ],
+  "problems": [
+    {
+      "code": "UNCONNECTED_PAD",
+      "subject": "C1",
+      "severity": "fatal",
+      "severity_label": "致命",
+      "title": "C1 的全部焊盘没有网络",
+      "explain": "这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。",
+      "fix": "回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。",
+      "degraded": true,
+      "degrade_reason": "未启用大模型（规则兜底文案）",
+      "check": "unconnected",
+      "detail": "C1 的全部 2 个焊盘都没有网络",
+      "facts": {
+        "designator": "C1",
+        "component_id": "e300000000000003",
+        "device": "C-0603",
+        "total_pads": 2,
+        "floating_pads": [
+          "1",
+          "2"
+        ],
+        "floating_count": 2,
+        "all_floating": true,
+        "connected": {}
+      },
+      "evidence": {
+        "source": "file",
+        "probe": "unconnected",
+        "command": "preflight scan \"fixtures/unconnected\" --only unconnected --json --no-llm",
+        "locator": {
+          "file": "pcb\\PCB1.epcb2",
+          "line": 1,
+          "doc": "d000000000000002",
+          "record_id": "e300000000000003"
+        },
+        "response_excerpt": {
+          "designator": "C1",
+          "pads": [
+            {
+              "pad": "1",
+              "net": null
+            },
+            {
+              "pad": "2",
+              "net": null
+            }
+          ]
+        },
+        "payload_sha256": "4648dcc6bd2bf7ff373d19852e47587a2bff5f12f70b985f52d051ca41f2550f"
+      }
+    },
+    {
+      "code": "UNCONNECTED_PAD",
+      "subject": "R1",
+      "severity": "fatal",
+      "severity_label": "致命",
+      "title": "R1 的部分焊盘没有网络",
+      "explain": "这些焊盘在 PCB 上没有分配任何网络，等于电气上悬空。DRC 检查不出这种问题（没有对象可比对），但电路就是不通——『打完板焊完发现 I2C 不通，查两天发现是上拉电阻没接』就是这类错误。",
+      "fix": "回到原理图确认该器件是否真的需要连接；如果引脚确实不用，在原理图上给它加『不连接』标记（No Connect），让它成为显式设计意图；如果需要连接，补上连线并重新同步到 PCB。",
+      "degraded": true,
+      "degrade_reason": "未启用大模型（规则兜底文案）",
+      "check": "unconnected",
+      "detail": "R1 有 1/2 个焊盘没有网络",
+      "facts": {
+        "designator": "R1",
+        "component_id": "e300000000000002",
+        "device": "R-0603",
+        "total_pads": 2,
+        "floating_pads": [
+          "2"
+        ],
+        "floating_count": 1,
+        "all_floating": false,
+        "connected": {
+          "1": "3V3"
+        }
+      },
+      "evidence": {
+        "source": "file",
+        "probe": "unconnected",
+        "command": "preflight scan \"fixtures/unconnected\" --only unconnected --json --no-llm",
+        "locator": {
+          "file": "pcb\\PCB1.epcb2",
+          "line": 1,
+          "doc": "d000000000000002",
+          "record_id": "e300000000000002"
+        },
+        "response_excerpt": {
+          "designator": "R1",
+          "pads": [
+            {
+              "pad": "1",
+              "net": "3V3"
+            },
+            {
+              "pad": "2",
+              "net": null
+            }
+          ]
+        },
+        "payload_sha256": "726cc30def00e8343984aabd8ea0f84ea4d2b102a78ceb58abd04c5d0443ccc9"
+      }
+    }
+  ]
+}

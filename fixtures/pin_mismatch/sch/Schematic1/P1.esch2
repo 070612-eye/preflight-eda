@@ -1,0 +1,94 @@
+{"type": "DOCHEAD", "ticket": 1, "id": "f000000000000001"}||{"docType": "SYMBOL", "uuid": "f000000000000001"}|
+{"type": "META", "ticket": 2, "id": "79eb9b642fd814cd"}||{"name": "Drawing-Symbol_A4"}|
+{"type": "DOCHEAD", "ticket": 3, "id": "a100000000000005"}||{"docType": "SYMBOL", "uuid": "a100000000000005"}|
+{"type": "META", "ticket": 4, "id": "34c7fc8d692f5509"}||{"name": "C-0603"}|
+{"type": "PART", "ticket": 5, "id": "a100000000000005p1"}||{"id": "C-0603.1", "name": "C-0603"}|
+{"type": "PIN", "ticket": 6, "id": "a100000000000005n01"}||{"number": "1", "name": "P1", "partId": "C-0603.1"}|
+{"type": "PIN", "ticket": 7, "id": "a100000000000005n02"}||{"number": "2", "name": "P2", "partId": "C-0603.1"}|
+{"type": "DOCHEAD", "ticket": 8, "id": "a100000000000001"}||{"docType": "SYMBOL", "uuid": "a100000000000001"}|
+{"type": "META", "ticket": 9, "id": "fe6ce2bede2fb3cc"}||{"name": "LDO-3V3"}|
+{"type": "PART", "ticket": 10, "id": "a100000000000001p1"}||{"id": "LDO-3V3.1", "name": "LDO-3V3"}|
+{"type": "PIN", "ticket": 11, "id": "a100000000000001n01"}||{"number": "1", "name": "P1", "partId": "LDO-3V3.1"}|
+{"type": "PIN", "ticket": 12, "id": "a100000000000001n02"}||{"number": "2", "name": "P2", "partId": "LDO-3V3.1"}|
+{"type": "PIN", "ticket": 13, "id": "a100000000000001n03"}||{"number": "3", "name": "P3", "partId": "LDO-3V3.1"}|
+{"type": "PIN", "ticket": 14, "id": "a100000000000001n04"}||{"number": "4", "name": "P4", "partId": "LDO-3V3.1"}|
+{"type": "PIN", "ticket": 15, "id": "a100000000000001n05"}||{"number": "5", "name": "P5", "partId": "LDO-3V3.1"}|
+{"type": "DOCHEAD", "ticket": 16, "id": "a100000000000003"}||{"docType": "SYMBOL", "uuid": "a100000000000003"}|
+{"type": "META", "ticket": 17, "id": "3623871eedb3287b"}||{"name": "MCU-8PIN-BADFOOT"}|
+{"type": "PART", "ticket": 18, "id": "a100000000000003p1"}||{"id": "MCU-8PIN-BADFOOT.1", "name": "MCU-8PIN-BADFOOT"}|
+{"type": "PIN", "ticket": 19, "id": "a100000000000003n01"}||{"number": "1", "name": "P1", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 20, "id": "a100000000000003n02"}||{"number": "2", "name": "P2", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 21, "id": "a100000000000003n03"}||{"number": "3", "name": "P3", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 22, "id": "a100000000000003n04"}||{"number": "4", "name": "P4", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 23, "id": "a100000000000003n05"}||{"number": "5", "name": "P5", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 24, "id": "a100000000000003n06"}||{"number": "6", "name": "P6", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 25, "id": "a100000000000003n07"}||{"number": "7", "name": "P7", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "PIN", "ticket": 26, "id": "a100000000000003n08"}||{"number": "8", "name": "P8", "partId": "MCU-8PIN-BADFOOT.1"}|
+{"type": "DOCHEAD", "ticket": 27, "id": "a100000000000004"}||{"docType": "SYMBOL", "uuid": "a100000000000004"}|
+{"type": "META", "ticket": 28, "id": "2860480e2d7e75bf"}||{"name": "R-0603"}|
+{"type": "PART", "ticket": 29, "id": "a100000000000004p1"}||{"id": "R-0603.1", "name": "R-0603"}|
+{"type": "PIN", "ticket": 30, "id": "a100000000000004n01"}||{"number": "1", "name": "P1", "partId": "R-0603.1"}|
+{"type": "PIN", "ticket": 31, "id": "a100000000000004n02"}||{"number": "2", "name": "P2", "partId": "R-0603.1"}|
+{"type": "DOCHEAD", "ticket": 32, "id": "b100000000000005"}||{"docType": "FOOTPRINT", "uuid": "b100000000000005"}|
+{"type": "META", "ticket": 33, "id": "f10d0672a31a495c"}||{"name": "FP-C-0603"}|
+{"type": "PAD", "ticket": 34, "id": "e1"}||{"number": "1", "shape": "rect"}|
+{"type": "PAD", "ticket": 35, "id": "e2"}||{"number": "2", "shape": "rect"}|
+{"type": "DOCHEAD", "ticket": 36, "id": "b100000000000001"}||{"docType": "FOOTPRINT", "uuid": "b100000000000001"}|
+{"type": "META", "ticket": 37, "id": "de27a0d72817f182"}||{"name": "FP-LDO-3V3"}|
+{"type": "PAD", "ticket": 38, "id": "e1"}||{"number": "1", "shape": "rect"}|
+{"type": "PAD", "ticket": 39, "id": "e2"}||{"number": "2", "shape": "rect"}|
+{"type": "PAD", "ticket": 40, "id": "e3"}||{"number": "3", "shape": "rect"}|
+{"type": "PAD", "ticket": 41, "id": "e4"}||{"number": "4", "shape": "rect"}|
+{"type": "PAD", "ticket": 42, "id": "e5"}||{"number": "5", "shape": "rect"}|
+{"type": "DOCHEAD", "ticket": 43, "id": "b100000000000003"}||{"docType": "FOOTPRINT", "uuid": "b100000000000003"}|
+{"type": "META", "ticket": 44, "id": "826491d573986825"}||{"name": "FP-MCU-8PIN-BADFOOT"}|
+{"type": "PAD", "ticket": 45, "id": "e1"}||{"number": "1", "shape": "rect"}|
+{"type": "PAD", "ticket": 46, "id": "e2"}||{"number": "2", "shape": "rect"}|
+{"type": "PAD", "ticket": 47, "id": "e3"}||{"number": "3", "shape": "rect"}|
+{"type": "PAD", "ticket": 48, "id": "e4"}||{"number": "4", "shape": "rect"}|
+{"type": "PAD", "ticket": 49, "id": "e5"}||{"number": "5", "shape": "rect"}|
+{"type": "PAD", "ticket": 50, "id": "e6"}||{"number": "6", "shape": "rect"}|
+{"type": "DOCHEAD", "ticket": 51, "id": "b100000000000004"}||{"docType": "FOOTPRINT", "uuid": "b100000000000004"}|
+{"type": "META", "ticket": 52, "id": "8d40ca580b0af4a8"}||{"name": "FP-R-0603"}|
+{"type": "PAD", "ticket": 53, "id": "e1"}||{"number": "1", "shape": "rect"}|
+{"type": "PAD", "ticket": 54, "id": "e2"}||{"number": "2", "shape": "rect"}|
+{"type": "DOCHEAD", "ticket": 55, "id": "c100000000000005"}||{"docType": "DEVICE", "uuid": "c100000000000005"}|
+{"type": "META", "ticket": 56, "id": "5daa104fa1266b2e"}||{"name": "C-0603", "symbol": "a100000000000005", "footprint": "b100000000000005"}|
+{"type": "DOCHEAD", "ticket": 57, "id": "c100000000000001"}||{"docType": "DEVICE", "uuid": "c100000000000001"}|
+{"type": "META", "ticket": 58, "id": "2a777e9756fca075"}||{"name": "LDO-3V3", "symbol": "a100000000000001", "footprint": "b100000000000001"}|
+{"type": "DOCHEAD", "ticket": 59, "id": "c100000000000003"}||{"docType": "DEVICE", "uuid": "c100000000000003"}|
+{"type": "META", "ticket": 60, "id": "577de70152867d7d"}||{"name": "MCU-8PIN-BADFOOT", "symbol": "a100000000000003", "footprint": "b100000000000003"}|
+{"type": "DOCHEAD", "ticket": 61, "id": "c100000000000004"}||{"docType": "DEVICE", "uuid": "c100000000000004"}|
+{"type": "META", "ticket": 62, "id": "d6a16069ae5ef74f"}||{"name": "R-0603", "symbol": "a100000000000004", "footprint": "b100000000000004"}|
+{"type": "DOCHEAD", "ticket": 63, "id": "BLOB"}||{"docType": "BLOB", "uuid": "BLOB"}|
+{"type": "META", "ticket": 64, "id": "948987e0e8797cd7"}||{"name": "BLOB"}|
+{"type": "DOCHEAD", "ticket": 65, "id": "d000000000000001"}||{"docType": "SCH_PAGE", "uuid": "d000000000000001"}|
+{"type": "META", "ticket": 66, "id": "cc4a5d5ed1b35f78"}||{"name": "P1"}|
+{"type": "COMPONENT", "ticket": 67, "id": "e200000000000001"}||{"partId": "LDO-3V3.1", "x": 100.0, "y": 100.0, "rotation": 0, "isMirror": false, "zIndex": 1, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 68, "id": "1b70ecb23e4fb6c5"}||{"x": null, "y": null, "rotation": 0, "value": "a100000000000001", "key": "Symbol", "parentId": "e200000000000001", "zIndex": 2, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 69, "id": "10bda7bf393757b0"}||{"x": null, "y": null, "rotation": 0, "value": "c100000000000001", "key": "Device", "parentId": "e200000000000001", "zIndex": 3, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 70, "id": "f540ad1e66acb059"}||{"x": null, "y": null, "rotation": 0, "value": "b100000000000001", "key": "Footprint", "parentId": "e200000000000001", "zIndex": 4, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 71, "id": "62b680b05ba67a12"}||{"x": null, "y": null, "rotation": 0, "value": "U1", "key": "Designator", "parentId": "e200000000000001", "zIndex": 5, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 72, "id": "9f3f732bae6e805b"}||{"x": null, "y": null, "rotation": 0, "value": "LDO-3V3", "key": "DeviceName", "parentId": "e200000000000001", "zIndex": 6, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 73, "id": "30f74de09a051b54"}||{"x": null, "y": null, "rotation": 0, "value": "FP-LDO-3V3", "key": "FootprintName", "parentId": "e200000000000001", "zIndex": 7, "yAxisDirection": "up"}|
+{"type": "COMPONENT", "ticket": 74, "id": "e200000000000002"}||{"partId": "MCU-8PIN-BADFOOT.1", "x": 100.0, "y": 100.0, "rotation": 0, "isMirror": false, "zIndex": 2, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 75, "id": "b2c9265c93f7af79"}||{"x": null, "y": null, "rotation": 0, "value": "a100000000000003", "key": "Symbol", "parentId": "e200000000000002", "zIndex": 2, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 76, "id": "9bc0ed0749e026b7"}||{"x": null, "y": null, "rotation": 0, "value": "c100000000000003", "key": "Device", "parentId": "e200000000000002", "zIndex": 3, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 77, "id": "387e837e6595bed9"}||{"x": null, "y": null, "rotation": 0, "value": "b100000000000003", "key": "Footprint", "parentId": "e200000000000002", "zIndex": 4, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 78, "id": "a88c758b70e599ea"}||{"x": null, "y": null, "rotation": 0, "value": "U2", "key": "Designator", "parentId": "e200000000000002", "zIndex": 5, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 79, "id": "766e4527afe701a4"}||{"x": null, "y": null, "rotation": 0, "value": "MCU-8PIN-BADFOOT", "key": "DeviceName", "parentId": "e200000000000002", "zIndex": 6, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 80, "id": "2315ef1181d18064"}||{"x": null, "y": null, "rotation": 0, "value": "FP-MCU-8PIN-BADFOOT", "key": "FootprintName", "parentId": "e200000000000002", "zIndex": 7, "yAxisDirection": "up"}|
+{"type": "COMPONENT", "ticket": 81, "id": "e200000000000003"}||{"partId": "R-0603.1", "x": 100.0, "y": 100.0, "rotation": 0, "isMirror": false, "zIndex": 3, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 82, "id": "b4832893d89f9c06"}||{"x": null, "y": null, "rotation": 0, "value": "a100000000000004", "key": "Symbol", "parentId": "e200000000000003", "zIndex": 2, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 83, "id": "b08acb1daf2e3ba6"}||{"x": null, "y": null, "rotation": 0, "value": "c100000000000004", "key": "Device", "parentId": "e200000000000003", "zIndex": 3, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 84, "id": "1b84292550ad8466"}||{"x": null, "y": null, "rotation": 0, "value": "b100000000000004", "key": "Footprint", "parentId": "e200000000000003", "zIndex": 4, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 85, "id": "56968e6115a27a9e"}||{"x": null, "y": null, "rotation": 0, "value": "R1", "key": "Designator", "parentId": "e200000000000003", "zIndex": 5, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 86, "id": "22c39de98d03770d"}||{"x": null, "y": null, "rotation": 0, "value": "R-0603", "key": "DeviceName", "parentId": "e200000000000003", "zIndex": 6, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 87, "id": "513e6490a9f602c9"}||{"x": null, "y": null, "rotation": 0, "value": "FP-R-0603", "key": "FootprintName", "parentId": "e200000000000003", "zIndex": 7, "yAxisDirection": "up"}|
+{"type": "COMPONENT", "ticket": 88, "id": "e200000000000004"}||{"partId": "C-0603.1", "x": 100.0, "y": 100.0, "rotation": 0, "isMirror": false, "zIndex": 4, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 89, "id": "c047fbfd09a09012"}||{"x": null, "y": null, "rotation": 0, "value": "a100000000000005", "key": "Symbol", "parentId": "e200000000000004", "zIndex": 2, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 90, "id": "f61e58ca545e0c13"}||{"x": null, "y": null, "rotation": 0, "value": "c100000000000005", "key": "Device", "parentId": "e200000000000004", "zIndex": 3, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 91, "id": "8607f3c6faacfc23"}||{"x": null, "y": null, "rotation": 0, "value": "b100000000000005", "key": "Footprint", "parentId": "e200000000000004", "zIndex": 4, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 92, "id": "b03585722fc1a8a8"}||{"x": null, "y": null, "rotation": 0, "value": "C1", "key": "Designator", "parentId": "e200000000000004", "zIndex": 5, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 93, "id": "51a7321aabc94dfe"}||{"x": null, "y": null, "rotation": 0, "value": "C-0603", "key": "DeviceName", "parentId": "e200000000000004", "zIndex": 6, "yAxisDirection": "up"}|
+{"type": "ATTR", "ticket": 94, "id": "801cd77321dbb883"}||{"x": null, "y": null, "rotation": 0, "value": "FP-C-0603", "key": "FootprintName", "parentId": "e200000000000004", "zIndex": 7, "yAxisDirection": "up"}|
