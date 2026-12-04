@@ -35,9 +35,20 @@ class Preset:
     model: str
     key_env: str
     api: str = "openai"  # "openai" | "anthropic"
+    #: 该厂商/模型要求的采样温度。
+    #:
+    #: 实测踩坑：月之暗面 `kimi-k3` **只接受 temperature=1**，传 0 会直接
+    #: HTTP 400 "only 1 is allowed for this model"。而 DeepSeek / 智谱用 0
+    #: 更稳定（要求确定性输出）。所以温度必须按厂商配置，不能写死。
+    temperature: float = 0.0
+    #: 单次回复的 token 上限。
+    #:
+    #: 推理类模型（如 kimi-k3）会先消耗大量 token 做内部思考，
+    #: 上限给 900 会导致正文被截断甚至返回空内容。实测 kimi-k3 需要 4000+。
+    max_tokens: int = 900
 
 
-#: 预设表。厂商改地址/型号时改这里即可，不动业务代码。
+#: 预设表。厂商改地址/型号/参数时改这里即可，不动业务代码。
 PRESETS: dict[str, Preset] = {
     "deepseek": Preset("deepseek", "DeepSeek", "https://api.deepseek.com/v1",
                        "deepseek-chat", "DEEPSEEK_API_KEY"),
@@ -46,7 +57,7 @@ PRESETS: dict[str, Preset] = {
     "zhipu": Preset("zhipu", "智谱 GLM", "https://open.bigmodel.cn/api/paas/v4",
                     "glm-4-flash", "ZHIPU_API_KEY"),
     "moonshot": Preset("moonshot", "月之暗面 Kimi", "https://api.moonshot.cn/v1",
-                       "moonshot-v1-8k", "MOONSHOT_API_KEY"),
+                       "kimi-k3", "MOONSHOT_API_KEY", temperature=1.0, max_tokens=4096),
     "openai": Preset("openai", "OpenAI", "https://api.openai.com/v1",
                      "gpt-4o-mini", "OPENAI_API_KEY"),
     "anthropic": Preset("anthropic", "Anthropic Claude", "https://api.anthropic.com",
@@ -242,10 +253,12 @@ def build_provider(
             return AnthropicProvider(
                 name=preset.label, model=resolved_model, base_url=resolved_base,
                 api_key=resolved_key, timeout=timeout,
+                temperature=preset.temperature, max_tokens=preset.max_tokens,
             )
         return OpenAICompatProvider(
             name=preset.label, model=resolved_model, base_url=resolved_base,
             api_key=resolved_key, timeout=timeout,
+            temperature=preset.temperature, max_tokens=preset.max_tokens,
         )
 
     # 未知厂商：必须显式给 base_url / model / key

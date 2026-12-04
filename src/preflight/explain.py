@@ -23,6 +23,10 @@ from .errors import ProviderError, SchemaError
 from .models import Problem, Severity, validate_llm_explanation
 from .providers import Provider
 
+#: 单条解释最多尝试几次（首次 + 一次带纠正提示的重试）。
+#: 模型输出有抖动，一次失败就降级会让「合法率」变成运气指标。
+MAX_ATTEMPTS = 2
+
 SYSTEM_PROMPT = """你是一名有十年经验的硬件工程师，正在帮同行解读一份 PCB 工程体检报告。
 你的读者是电子专业的学生和初级工程师，他们能看懂术语，但没时间逐条查资料。
 
@@ -144,25 +148,39 @@ class Explainer:
             self._apply(problem, self._cache[key], from_cache=True)
             return
 
-        try:
-            raw = self.provider.complete(  # type: ignore[union-attr]
-                SYSTEM_PROMPT, self._build_user_prompt(problem)
-            )
-            data = validate_llm_explanation(_extract_json(raw))
-        except (ProviderError, SchemaError) as exc:
-            problem.degraded = True
-            problem.degrade_reason = f"{type(exc).__name__}: {exc}"
-            self.stats.degraded += 1
-            self.stats.errors.append(f"{problem.code}/{problem.subject}: {exc}")
-            return
-        except Exception as exc:  # noqa: BLE001 —— 模型层任何异常都不能拖垮报告
-            problem.degraded = True
-            problem.degrade_reason = f"未知异常 {type(exc).__name__}: {exc}"
-            self.stats.degraded += 1
+        # 模型输出有抖动：偶尔漏字段或多了废话。给一次带纠正提示的重试，
+        # 这既提升产物质量，也让「合法率」反映真实可用性而不是运气。
+        last_reason = ""
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                prompt = self._build_user_prompt(problem)
+                if attempt > 0:
+                    prompt += (
+                        "\n\n注意：上一次返回不符合要求（" + last_reason + "）。"
+                        "请只输出一个 JSON 对象，必须且只能包含 "
+                        "severity / title / explain / fix 四个字段，"
+                        "severity 只能取 fatal、yield、hint 之一。"
+                    )
+                raw = self.provider.complete(  # type: ignore[union-attr]
+                    SYSTEM_PROMPT, prompt
+                )
+                data = validate_llm_explanation(_extract_json(raw))
+            except (ProviderError, SchemaError) as exc:
+                last_reason = f"{type(exc).__name__}: {exc}"
+                continue
+            except Exception as exc:  # noqa: BLE001 —— 模型层任何异常都不能拖垮报告
+                last_reason = f"未知异常 {type(exc).__name__}: {exc}"
+                continue
+
+            self._cache[key] = data
+            self._apply(problem, data, from_cache=False)
             return
 
-        self._cache[key] = data
-        self._apply(problem, data, from_cache=False)
+        # 重试用尽 -> 降级为规则兜底文案，结论与严重度不变
+        problem.degraded = True
+        problem.degrade_reason = last_reason or "模型未返回可用结果"
+        self.stats.degraded += 1
+        self.stats.errors.append(f"{problem.code}/{problem.subject}: {last_reason}")
 
     def _apply(self, problem: Problem, data: dict[str, str], *, from_cache: bool) -> None:
         suggested = Severity(data["severity"])

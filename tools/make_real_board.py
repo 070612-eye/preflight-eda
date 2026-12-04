@@ -195,6 +195,36 @@ def save_project(cli: LcedaCli, session: str) -> None:
     )
 
 
+def import_changes_to_pcb(cli: LcedaCli, session: str, pcb_uuid: str) -> dict[str, Any]:
+    """把原理图变更导入 PCB。
+
+    这一步是**未连接焊盘检查能在真实工程上生效的前提**：
+    器件只放在原理图、没有导入 PCB 时，PCB 里根本没有 COMPONENT 与 PAD_NET 记录，
+    检查器只能报「工程里没有 PCB 器件实例」而跳过。
+    """
+    code = f"""
+    const pcbUuid = {json.dumps(pcb_uuid)};
+    const out = {{ opened: false, imported: null, error: '' }};
+    try {{
+      const tabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
+      await eda.dmt_EditorControl.waitForDocumentReady(tabId);
+      out.opened = true;
+      await new Promise((r) => setTimeout(r, 1500));
+    }} catch (e) {{
+      out.error = 'open: ' + String(e);
+      return out;
+    }}
+    try {{
+      out.imported = await eda.pcb_Document.importChanges();
+    }} catch (e) {{
+      out.error = 'importChanges: ' + String(e);
+    }}
+    try {{ await eda.pcb_Document.save(); }} catch (e) {{ }}
+    return out;
+    """
+    return _invoke(cli, session, code, timeout_ms=300_000)
+
+
 def find_project_dir(project_root: Path, friendly: str) -> Path | None:
     """在客户端工程目录里找到刚创建的那个工程文件夹。"""
     if not project_root.exists():
@@ -383,6 +413,12 @@ def main(argv: list[str] | None = None) -> int:
         print("放置器件…")
         placed = place_components(cli, session, page_uuid)
         print(f"  共放置 {len(placed)} 个器件")
+
+        pcb_uuid = next((b.get("pcbUuid") for b in boards if b.get("pcbUuid")), "")
+        if pcb_uuid:
+            print("把原理图变更导入 PCB（让焊盘网络真实存在）…")
+            imported = import_changes_to_pcb(cli, session, pcb_uuid)
+            print(f"  importChanges: {imported}")
 
         print("保存…")
         save_project(cli, session)

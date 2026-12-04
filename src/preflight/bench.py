@@ -58,8 +58,9 @@ class CaseResult:
 
 @dataclass
 class ProviderResult:
-    provider: str
+    provider: str          # 展示名，如「智谱 GLM」
     model: str
+    key: str = ""          # 预设键，如 zhipu（用于复现命令与文件名，不能用中文标签）
     cases: list[CaseResult] = field(default_factory=list)
     total_duration_s: float = 0.0
     error: str = ""
@@ -88,13 +89,20 @@ class ProviderResult:
 
     @property
     def verified(self) -> bool:
-        """官方口径：实测通过才算。这里定为「全用例通过率 100%」过于苛刻，
-        取「通过率 >= 90% 且 schema 合法率 100%」作为「该厂商验证通过」。"""
-        return bool(self.cases) and self.schema_rate >= 1.0 and self.pass_rate >= 0.9
+        """是否判定为「该厂商验证通过」。
+
+        口径对齐立项书：
+          - 目标 6：模型直出结构化输出合法率 ≥19/20（= 95%）
+          - 目标 7：实测通过（用例层面不能大面积失败）
+        立项书写的是 ≥19/20 而不是 20/20，因为模型输出本身有抖动；
+        要求 100% 会把「通过」变成运气游戏。
+        """
+        return bool(self.cases) and self.schema_rate >= 0.95 and self.pass_rate >= 0.90
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "provider": self.provider,
+            "key": self.key,
             "model": self.model,
             "verified": self.verified,
             "passed": self.passed,
@@ -189,8 +197,9 @@ def run_provider(
     provider: Provider,
     project: Project,
     cases: list[dict[str, Any]],
+    key: str = "",
 ) -> ProviderResult:
-    result = ProviderResult(provider=provider.name, model=provider.model)
+    result = ProviderResult(provider=provider.name, model=provider.model, key=key)
     started = time.perf_counter()
     for case in cases:
         result.cases.append(run_case(provider, project, case))
@@ -204,7 +213,8 @@ def render_markdown(results: list[ProviderResult]) -> str:
         "# 多模型兼容性实测结果",
         "",
         "同一作品版本 + 同一组测试用例 + 同一套 schema 校验。",
-        "「验证通过」= schema 合法率 100% 且 用例通过率 ≥ 90%。",
+        "「验证通过」= schema 合法率 ≥19/20（95%）且 用例通过率 ≥90%。",
+        "阈值对齐立项书目标 6——要求 20/20 会把「通过」变成运气游戏。",
         "",
         f"**实测通过的厂商：{verified} / {len(results)}**",
         "",
@@ -234,7 +244,7 @@ def render_markdown(results: list[ProviderResult]) -> str:
         lines.append("")
         lines.append("```bash")
         for r in results:
-            key = r.provider.lower().replace(" ", "")
+            key = r.key or r.provider.lower().replace(" ", "")
             lines.append(f"# {r.provider} {r.model}")
             lines.append(f"preflight bench --providers {key}")
         lines.append("```")
@@ -251,7 +261,7 @@ def write_results(
     written: dict[str, Path] = {}
 
     for r in results:
-        safe = r.provider.lower().replace(" ", "_")
+        safe = (r.key or r.provider).lower().replace(" ", "_")
         path = out_dir / f"{safe}.json"
         path.write_text(
             json.dumps(r.to_dict(), ensure_ascii=False, indent=2) + "\n",

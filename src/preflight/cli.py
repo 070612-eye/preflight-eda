@@ -368,14 +368,16 @@ def cmd_bench(args: argparse.Namespace) -> int:
                 name, model=args.model, base_url=args.base_url, api_key=args.api_key
             )
         except ProviderError as exc:
-            results.append(ProviderResult(provider=name, model="-", error=str(exc)))
+            results.append(
+                ProviderResult(provider=name, model="-", key=name, error=str(exc))
+            )
             print(f"[skip] {name}：{exc}", file=sys.stderr)
             continue
         print(
             f"[run ] {provider.name} / {provider.model} —— {len(cases)} 条用例",
             file=sys.stderr,
         )
-        results.append(run_provider(provider, project, cases))
+        results.append(run_provider(provider, project, cases, key=name))
 
     if args.out:
         written = write_results(results, Path(args.out), cases_path)
