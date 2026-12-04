@@ -1,4 +1,4 @@
-# 打样安检 · PreFlight
+﻿# 打样安检 · PreFlight
 
 > **打样之前，先过一遍安检。**
 >
@@ -72,7 +72,7 @@ python run.py scan fixtures/unconnected --out reports
 python run.py doctor
 ```
 
-跑测试（53 个断言）：
+跑测试（65 个断言）：
 
 ```bash
 python -m unittest discover -s tests -t . -v
@@ -111,15 +111,23 @@ python -m unittest discover -s tests -t . -v
 | 3 | 在**单次** `invoke` 里循环等待，永远拿不到数据；分成多次 invoke 就正常 | 单次调用内取不到后续状态 | 等待逻辑全部搬到 Python 侧，探针只做一次性快照 |
 | 4 | 窗口打开了，但工程没加载 | `open --path` 传**相对路径**，编辑器工作目录不同 | 一律传 `.resolve()` 后的绝对路径 |
 
-另外两个格式层面的坑（由真实工程 `fixtures/real_blank` 锁死）：
+另外三个格式层面的坑（由真实工程 `fixtures/real_blank` 锁死）：
 
 - 文件**最后一行没有结尾的 `|`**（文档说必须有）→ 解析器容忍缺失
 - **A4 图框本身是一条 `COMPONENT` 记录**（`Drawing-Symbol_A4`）→ 必须排除，
   否则每个工程都会被误报「器件没有位号」
+- `.ecfg`（原理图配置）的 `docType` 是 `SCH`，不是 `SCH_PAGE`，不要当成页面
 
-DRC 结果的实际结构（`IPCB_DrcResult`）：`{state, totalCount, failedItems, violations[], checkedAt, groups[]}`。
-**violation 里没有 severity 字段**，只有 `ruleName`／`errorType`，所以严重度按规则名映射，
-见 `judge.py` 的 `DRC_FATAL_RULES`。
+还有三个「器件属性」层面的坑（由 `fixtures/PreFlightReal_Clean` 锁死，
+这块板子是编辑器真实放置了 4 个立创器件后产出的）：
+
+| 现象 | 真相 |
+|---|---|
+| 解析出的器件名是 `e0a1442df52e278d` 这种 uuid | 器件实例属性里没有名字，**真名在 `DEVICE` 文档的 `META.title`**（或 `partId` 前缀，如 `0603WAF1001T5E.1`） |
+| 每个器件都误报 `FOOTPRINT_MISSING` | 器件实例的 `Footprint` 属性常常是 `null`（表示"用器件默认值"），**真正的封装 uuid 在 `DEVICE` 文档的 `META.attributes.Footprint`** |
+| 位号读不到、全被判"没有位号" | 未标注的器件，默认位号形如 **`R?`**（不是空字符串）。这既不该算重号，也不能当成"有位号"放过 |
+
+> 这三条如果只照文档写，永远发现不了——必须让编辑器真的放几个器件出来看。
 
 > 这一节的意义：本项目对 .eprj3 格式和 CLI 的每一条断言，都是在真实客户端上验证过的，
 > 不是照抄文档。文档与客户端冲突时，以客户端为准——这也是官方文档自己写明的原则。
@@ -264,13 +272,13 @@ preflight bench --providers deepseek,qwen,zhipu --out benchmark/results
 
 ---
 
-## 8. 测试案例（6 组 / 53 个断言）
+## 8. 测试案例（7 组 / 65 个断言）
 
 运行方式与预期结果如下。这是比赛要求的「至少 3 个可运行的测试案例」。
 
 ```bash
 python -m unittest discover -s tests -t . -v
-# 预期：Ran 53 tests ... OK
+# 预期：Ran 65 tests ... OK
 ```
 
 ### 案例 1：位号重号与缺号 — `tests/test_designator.py`
@@ -358,11 +366,40 @@ python run.py inspect fixtures/real_blank   # 看真实工程被解析成什么�
 > 有了这个样本，"我们的解析器能处理真实客户端产出的文件"就不是一句声明，
 > 而是一条可执行的断言。
 
+### 案例 7：真实器件板 + 注入缺陷 — `tests/test_real_board.py`
+
+`fixtures/PreFlightReal_Clean` 与 `fixtures/PreFlightReal_Faults` 由
+`tools/make_real_board.py` 生成：通过 CLI 让**编辑器自己**从系统库搜真实器件
+（`0603WAF1001T5E` / `CC0603KRX7R9BB104` / `NE555`，都带 LCSC 编号）、放置、
+标注位号、保存；然后再在文件层面注入三类缺陷。
+
+| 场景 | 预期结果 |
+|---|---|
+| Clean 板（真实器件、已标注） | 只报 `BOARD_OUTLINE_MISSING` 一条，**零误报** |
+| 器件识别 | 4 个器件，位号为 `R1 / R2 / C1 / U1` |
+| 器件名 | 取 DEVICE 文档标题（如 `0603WAF1001T5E`、`NE555`），不是 uuid |
+| 封装解析 | 经 DEVICE 文档解析成功，**不报** `FOOTPRINT_MISSING` |
+| 符号引脚数 | `R1=2, R2=2, C1=2, U1=8` |
+| Faults 板：两个 R1 | 检出 `DUPLICATE_DESIGNATOR`，`count=2`，致命 |
+| Faults 板：位号清空 | 回落成 `C?`，检出 `UNANNOTATED_DESIGNATOR`，致命 |
+| Faults 板：2 脚符号配 8 焊盘封装 | 检出 `PIN_PAD_COUNT_MISMATCH`，致命 |
+| Faults 板问题集合 | 恰好 4 类，**不多不少**（多出来就是误报） |
+
+```bash
+python tools/make_real_board.py --name MyProbe --faults   # 自己造一块（需编辑器）
+python run.py scan fixtures/PreFlightReal_Faults --mode file
+```
+
+> 这块板子是整个项目里最有价值的一次校准：它一次性暴露了三个「器件属性」层面的
+> 结构假设错误（详见第 3.5 节），这些错误在纯手写样本上永远发现不了。
+
 ### 示例工程怎么来的
 
 - `clean` / `dup_refdes` / `pin_mismatch` / `unconnected`：由 `fixtures/make_fixtures.py`
   **脚本生成**，每个「错误板」错在哪写在脚本顶部的 `SPEC` 里
 - `real_blank`：由**真实客户端**创建，作为格式回归基准
+- `PreFlightReal_Clean` / `PreFlightReal_Faults`：由 `tools/make_real_board.py` 通过
+  CLI 让编辑器**真实放置 4 个立创器件**后保存；后者再注入三类缺陷
 
 ```bash
 python fixtures/make_fixtures.py           # 重新生成
@@ -431,12 +468,14 @@ Anthropic 消息格式不同，单独有一个 `AnthropicProvider`。未收录�
 | 7 | 大模型解释层 + schema 严格校验 | 输出四字段 JSON；缺字段/非法枚举一律拒收 | 7 个测试覆盖合法/缺字段/非法值/围栏 | ✅ 已达成 |
 | 8 | 模型失败时降级不崩 | 全部解释失败时报告仍完整，严重度不变 | 已覆盖测试 | ✅ 已达成 |
 | 9 | 模型只能升级不能降级 | 规则判致命时模型无权降级 | 已覆盖测试 | ✅ 已达成 |
-| 10 | 提供 ≥3 个可运行测试案例 | `python -m unittest discover` 全绿 | **6 组 / 53 个断言全绿**（含真实工程回归） | ✅ 已达成 |
+| 10 | 提供 ≥3 个可运行测试案例 | `python -m unittest discover` 全绿 | **7 组 / 65 个断言全绿**（含 3 块真实客户端生成的板子） | ✅ 已达成 |
 | 11 | 20 条评测集上结构化输出合法率 ≥95% | 实测数字 | **待接入 API 后填入** | ⬜ 待评测 |
 | 12 | 同一版本实测通过 ≥3 家厂商 | 附模型名称/版本/样例/预期结果/运行命令 | **待接入 API 后填入** | ⬜ 待评测 |
 | 13 | 单次扫描耗时 <90 秒 | 实测（30 器件规模） | 文件后端 **2–4 ms**；含真实 DRC 的 CLI 后端 **13.9 s**（空板，含窗口启动） | ✅ 已达成 |
 | 14 | 演示视频含异常处理 | 视频里演示损坏工程 / 模型失败的处理 | 录制中 | ⬜ 待办 |
 | 15 | 用真实客户端校准格式与 API | 至少一个真实工程作为回归样本 | `fixtures/real_blank` 由 4.1.123 真实创建，已锁进测试 | ✅ 已达成 |
+| 16 | 在真实器件数据上零误报 | 真实放置器件的板子只报真实问题 | `PreFlightReal_Clean` 只报 1 条缺板框；4 个器件名字/封装/引脚数全部正确 | ✅ 已达成 |
+| 17 | 缺陷注入能被逐个捕获 | 三类缺陷各自命中且无多余类型 | `PreFlightReal_Faults` 恰好报 4 类，与注入清单一致 | ✅ 已达成 |
 
 > 未达成的条目故意保留在这里而不是删掉。**一份敢写真话的验收表，比一份全绿的表更可信。**
 
@@ -518,9 +557,12 @@ preflight-eda/
 │   ├── replay.py               # 回放验证
 │   ├── bench.py                # 多模型评测
 │   └── cli.py                  # 命令行
-├── fixtures/                   # 4 个示例工程（脚本生成）
+├── fixtures/                   # 7 个示例工程（4 个脚本生成 + 3 个编辑器真实生成）
 │   └── make_fixtures.py
-├── tests/                      # 5 组 / 39 个断言
+├── tools/
+│   ├── api_lookup.py           # 查客户端 API 签名（文档不可信时用这个）
+│   └── make_real_board.py      # 用编辑器真实造板 + 注入缺陷
+├── tests/                      # 7 组 / 65 个断言
 ├── benchmark/
 │   ├── cases.jsonl             # 20 条评测用例
 │   └── results/                # 多模型跑分结果

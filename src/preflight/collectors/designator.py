@@ -39,7 +39,8 @@ class DesignatorCheck:
         by_des: dict[str, list[ComponentInfo]] = defaultdict(list)
         for c in comps:
             des = c.designator
-            if des:
+            # 未标注的位号（形如 `R?`）不算重号，它们归 UNANNOTATED_DESIGNATOR
+            if des and not des.endswith("?"):
                 by_des[des].append(c)
 
         out: list[Finding] = []
@@ -84,26 +85,49 @@ class DesignatorCheck:
             )
         return out
 
-    # -- 空号 ---------------------------------------------------------------
+    # -- 空号 / 未标注 -------------------------------------------------------
 
     def _missing(
         self, project: Project, ctx: CheckContext, comps: list[ComponentInfo]
     ) -> list[Finding]:
+        """区分两种真实情况：
+
+        - **完全没有位号**（属性为空，也没有器件默认值）-> MISSING_DESIGNATOR
+        - **未标注**（位号形如 `R?`，来自器件默认前缀）-> UNANNOTATED_DESIGNATOR
+
+        两者都会让 BOM/贴片坐标无法定位，但修复动作不同：
+        前者要补属性，后者只要执行一次「标注」。
+        """
         out: list[Finding] = []
         for c in comps:
-            if c.designator:
+            des = c.designator
+            if des and not des.endswith("?"):
                 continue
+
+            label = c.device_name or c.cid
+            code = "UNANNOTATED_DESIGNATOR" if des else "MISSING_DESIGNATOR"
+            detail = (
+                f"位号未标注（当前显示为 {des}）" if des
+                else "器件没有位号（Designator 属性为空）"
+            )
+            if not des:
+                subject = f"{label}[{c.cid[-6:]}]"
+            else:
+                subject = f"{des}（{label}）"
+
             out.append(
                 Finding(
                     check=self.check_id,
-                    code="MISSING_DESIGNATOR",
-                    subject=f"{c.device_name or '未知器件'}[{c.cid[-6:]}]",
-                    detail="器件没有位号（Designator 属性为空）",
+                    code=code,
+                    subject=subject,
+                    detail=detail,
                     facts={
                         "component_id": c.cid,
                         "device": c.device_name,
+                        "value": c.value,
+                        "designator_raw": des,
                         "doc": c.doc.doc_type,
-                        "attrs_present": sorted(c.attrs.keys()),
+                        "device_uuid": c.device_uuid,
                     },
                     evidence=ctx.make_evidence(
                         self.check_id,
@@ -117,7 +141,9 @@ class DesignatorCheck:
                         response_excerpt={
                             "component_id": c.cid,
                             "device": c.device_name,
-                            "designator": "",
+                            "value": c.value,
+                            "designator": des,
+                            "component_type": c.doc.doc_type,
                         },
                     ),
                 )

@@ -114,6 +114,22 @@ rule(
     )
 )
 
+rule(
+    Rule(
+        code="UNANNOTATED_DESIGNATOR",
+        severity=Severity.FATAL,
+        title=lambda f: f"位号未标注：{f.subject}",
+        explain=lambda f: (
+            "这个器件还停留在器件库给的默认位号（末尾带问号），说明全图『标注』没做过。"
+            "未标注的器件在导出 BOM 与贴片坐标文件时无法定位，贴片厂会直接报错或漏贴。"
+        ),
+        fix=lambda f: (
+            "在原理图里执行『标注 / Annotate』（工具菜单），让它自动获得唯一编号，"
+            "再把变更同步到 PCB。**打样前必须做这一步**。"
+        ),
+    )
+)
+
 # -- 封装 -------------------------------------------------------------------
 
 rule(

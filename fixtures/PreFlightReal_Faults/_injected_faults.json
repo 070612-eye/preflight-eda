@@ -1,0 +1,42 @@
+{
+  "file": "fixtures\\PreFlightReal_Faults\\sch\\Schematic1\\p1.esch2",
+  "actions": [
+    {
+      "fault": "duplicate_designator",
+      "component": "1bd68c0f6e671a4d",
+      "old": "R1",
+      "new": "R1",
+      "lines": 1
+    },
+    {
+      "fault": "duplicate_designator",
+      "component": "d0cb333835be82f6",
+      "old": "R2",
+      "new": "R1",
+      "lines": 1
+    },
+    {
+      "fault": "missing_designator",
+      "component": "3600f92d464d367b",
+      "old": "C1",
+      "new": "",
+      "lines": 1
+    },
+    {
+      "fault": "pin_pad_mismatch",
+      "component": "1bd68c0f6e671a4d",
+      "designator": "R1",
+      "from_pads": 2,
+      "to_pads": 8,
+      "to_footprint": "3894849f45cb2ec7",
+      "lines": 1
+    }
+  ],
+  "symbols": {
+    "31ba14f4effbd1ab": 0,
+    "7d7be6170e558ecc": 2,
+    "7b23db6e08861724": 2,
+    "87987bfc0cba0791": 2,
+    "0c54a2d4ea0a5ad1": 8
+  }
+}

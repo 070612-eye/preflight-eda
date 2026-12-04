@@ -71,6 +71,52 @@ class ParseWarning:
         }
 
 
+@dataclass
+class DeviceDef:
+    """一个器件定义（来自 `DEVICE` 文档的 `META.attributes`）。
+
+    实测（客户端 4.1.123）：器件实例上的 `Designator` / `Footprint` 属性常常是
+    `null`，表示"沿用器件默认值"；真正的定义在 DEVICE 文档里：
+
+        META.attributes = {
+            "Symbol": "<符号文档 uuid>",
+            "Footprint": "<封装文档 uuid>",
+            "Designator": "R?",          # 未标注时就是这种带问号的前缀
+            "Value": "1kΩ",
+            "Supplier Part": "C21190",
+            ...
+        }
+
+    早期版本只看器件实例属性，结果对每个真实器件都误报"封装找不到"。
+    """
+
+    uuid: str
+    title: str = ""
+    attributes: dict[str, str] = field(default_factory=dict)
+    doc: Document | None = None
+
+    def attr(self, key: str, default: str = "") -> str:
+        if key in self.attributes:
+            return str(self.attributes[key] or "")
+        low = key.lower()
+        for k, v in self.attributes.items():
+            if k.lower() == low:
+                return str(v or "")
+        return default
+
+    @property
+    def symbol_uuid(self) -> str:
+        return self.attr("Symbol").strip()
+
+    @property
+    def footprint_uuid(self) -> str:
+        return self.attr("Footprint").strip()
+
+    @property
+    def default_designator(self) -> str:
+        return self.attr("Designator").strip()
+
+
 #: 这些"器件"是图纸装饰，不是真实元器件，不能参与位号/封装检查。
 #: 实测：A4 图框本身就是一个 COMPONENT，其 DeviceName 为 `Drawing-Symbol_A4`，
 #: 若不排除，每个工程都会被误报"器件没有位号"。
@@ -96,6 +142,7 @@ class ComponentInfo:
     doc_type: str  # "SCH_PAGE" | "PCB" | ...
     attrs: dict[str, str] = field(default_factory=dict)
     payload: dict[str, Any] = field(default_factory=dict)
+    device: DeviceDef | None = None
 
     @property
     def is_annotation(self) -> bool:
@@ -116,33 +163,56 @@ class ComponentInfo:
         return default
 
     @property
+    def part_id(self) -> str:
+        return str(self.payload.get("partId") or "")
+
+    @property
     def designator(self) -> str:
+        """生效位号：实例属性优先，缺省时回落器件默认值。
+
+        注意：未标注的器件，默认位号形如 `R?`，这是真实存在且应当被拦下的情况。
+        """
         for key in ("Designator", "designator", "Reference", "RefDes"):
-            v = self.get(key)
-            if v:
-                return v.strip()
+            v = self.get(key).strip()
+            if v and v.lower() != "null":
+                return v
+        if self.device is not None:
+            return self.device.default_designator
         return ""
 
     @property
+    def is_annotated(self) -> bool:
+        """位号是否已真正分配（未分配时形如 `R?`）。"""
+        des = self.designator
+        return bool(des) and not des.endswith("?")
+
+    @property
     def device_name(self) -> str:
-        """器件名。原理图写在 attrs.DeviceName，PCB 写成 JSON 字符串。"""
-        raw = self.get("DeviceName") or self.get("Device")
-        if not raw:
-            return ""
-        raw = raw.strip()
+        """器件名。优先取 DEVICE 文档标题，其次 DeviceName 属性，最后 partId 前缀。"""
+        if self.device is not None and self.device.title:
+            return self.device.title
+
+        raw = (self.get("DeviceName") or self.get("Device") or "").strip()
         if raw.startswith("{"):
             try:
                 obj = json.loads(raw)
-                if isinstance(obj, dict):
-                    return str(obj.get("name") or obj.get("uuid") or "").strip()
+                if isinstance(obj, dict) and obj.get("name"):
+                    return str(obj["name"]).strip()
             except json.JSONDecodeError:
-                return raw
-        return raw
+                pass
+        elif raw and not _looks_like_uuid(raw):
+            return raw
+
+        pid = self.part_id
+        if pid:
+            return pid.rsplit(".", 1)[0]
+        return ""
 
     @property
     def device_uuid(self) -> str:
-        raw = self.get("Device") or self.get("DeviceName")
-        raw = (raw or "").strip()
+        if self.device is not None:
+            return self.device.uuid
+        raw = (self.get("DeviceName") or self.get("Device") or "").strip()
         if raw.startswith("{"):
             try:
                 obj = json.loads(raw)
@@ -150,17 +220,39 @@ class ComponentInfo:
                     return str(obj.get("uuid") or "").strip()
             except json.JSONDecodeError:
                 pass
-        # 原理图里 "Device" 属性直接就是 DEVICE 文档 uuid
-        return raw if raw and not raw.startswith("{") else ""
+            return ""
+        return raw if not raw.startswith("{") else ""
 
     @property
     def footprint_uuid(self) -> str:
-        raw = (self.get("Footprint") or "").strip()
+        """生效封装 uuid：实例属性优先，缺省时回落器件默认封装。"""
+        raw = self.get("Footprint").strip()
+        if not raw or raw.lower() == "null":
+            raw = self.device.footprint_uuid if self.device else ""
+        return raw
+
+    @property
+    def symbol_uuid(self) -> str:
+        raw = self.get("Symbol").strip()
+        if not raw or raw.lower() == "null":
+            raw = self.device.symbol_uuid if self.device else ""
         return raw
 
     @property
     def footprint_name(self) -> str:
-        return self.get("FootprintName")
+        raw = self.get("FootprintName")
+        if raw:
+            return raw
+        return self.device.attr("FootprintName") if self.device else ""
+
+    @property
+    def value(self) -> str:
+        """器件的"值"（1kΩ / 100nF / NE555 之类），解释层会用。"""
+        if self.device is not None:
+            v = self.device.attr("Value")
+            if v:
+                return v
+        return self.get("Value")
 
 
 class Project:
@@ -174,6 +266,7 @@ class Project:
         self.warnings: list[ParseWarning] = []
         self._components: list[ComponentInfo] | None = None
         self._pad_nets: dict[tuple[str, str], str] | None = None
+        self._devices: dict[str, DeviceDef] | None = None
 
     # -- 加载 ---------------------------------------------------------------
 
@@ -282,10 +375,33 @@ class Project:
 
     # -- 器件 ---------------------------------------------------------------
 
+    def devices(self) -> dict[str, DeviceDef]:
+        """索引所有 DEVICE 文档：uuid -> DeviceDef。"""
+        if self._devices is not None:
+            return self._devices
+
+        out: dict[str, DeviceDef] = {}
+        for doc in self.documents_of("DEVICE"):
+            meta = doc.of_type("META")
+            payload = meta[0].payload if meta else {}
+            attrs = payload.get("attributes")
+            out[doc.uuid] = DeviceDef(
+                uuid=doc.uuid,
+                title=str(payload.get("title") or ""),
+                attributes={
+                    str(k): ("" if v is None else str(v))
+                    for k, v in (attrs.items() if isinstance(attrs, dict) else [])
+                },
+                doc=doc,
+            )
+        self._devices = out
+        return out
+
     def components(self) -> list[ComponentInfo]:
         if self._components is not None:
             return self._components
 
+        devices = self.devices()
         out: list[ComponentInfo] = []
         for doc in self.documents:
             if doc.doc_type not in {"SCH_PAGE", "PCB"}:
@@ -299,15 +415,19 @@ class Project:
                     for k, v in inline.items():
                         if isinstance(v, (str, int, float)) and k not in attrs:
                             attrs[k] = str(v)
-                out.append(
-                    ComponentInfo(
-                        cid=rec.id,
-                        doc=doc,
-                        doc_type=doc.doc_type,
-                        attrs=attrs,
-                        payload=rec.payload,
-                    )
+
+                comp = ComponentInfo(
+                    cid=rec.id,
+                    doc=doc,
+                    doc_type=doc.doc_type,
+                    attrs=attrs,
+                    payload=rec.payload,
                 )
+                # 关联器件定义（这是真实格式里 Symbol/Footprint/默认位号的来源）
+                dev_uuid = _device_uuid_from(attrs)
+                if dev_uuid:
+                    comp.device = devices.get(dev_uuid)
+                out.append(comp)
         self._components = out
         return out
 
@@ -382,8 +502,8 @@ class Project:
         return None
 
     def symbol_doc_for(self, component: ComponentInfo) -> Document | None:
-        """原理图器件通过 `Symbol` 属性指向 SYMBOL 文档。"""
-        wanted = {component.get("Symbol").strip()} - {""}
+        """原理图器件通过 `Symbol` 属性（或器件默认值）指向 SYMBOL 文档。"""
+        wanted = {component.symbol_uuid.strip()} - {""}
         if not wanted:
             return None
         for doc in self.documents_of("SYMBOL"):
@@ -471,6 +591,33 @@ def _parse_line(line: str) -> Record | None:
         ticket=ticket_val,
         lineno=0,
     )
+
+
+def _looks_like_uuid(text: str) -> bool:
+    """判断是不是 16 位小写十六进制 uuid（用于区分"器件名"和"uuid"）。"""
+    if len(text) != 16:
+        return False
+    return all(c in "0123456789abcdef" for c in text.lower())
+
+
+def _device_uuid_from(attrs: dict[str, str]) -> str:
+    """从器件实例属性里取出 DEVICE 文档 uuid。
+
+    原理图上写在 `Device`（直接是 uuid），PCB 上写在 `Device` 或 `DeviceName`
+    （后者是 JSON 字符串）。
+    """
+    raw = (attrs.get("Device") or attrs.get("DeviceName") or "").strip()
+    if not raw:
+        return ""
+    if raw.startswith("{"):
+        try:
+            obj = json.loads(raw)
+            if isinstance(obj, dict):
+                return str(obj.get("uuid") or "").strip()
+        except json.JSONDecodeError:
+            return ""
+        return ""
+    return raw
 
 
 def _attrs_by_parent(doc: Document) -> dict[str, dict[str, str]]:
