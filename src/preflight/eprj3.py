@@ -299,11 +299,10 @@ class Project:
         return proj
 
     def _load_all(self) -> None:
-        files: list[Path] = []
-        for suffix in sorted(DESIGN_SUFFIXES):
-            files.extend(sorted(self.root.rglob(f"*{suffix}")))
-        self.files = files
-        for f in files:
+        # 只走 iter_project_files 一处实现，避免"跳过备份目录"的逻辑写两遍、
+        # 改了一处漏另一处（这个坑真踩过：备份被当工程解析，文档数翻倍）。
+        self.files = list(iter_project_files(self.root))
+        for f in self.files:
             self._parse_file(f)
         if not self.documents:
             raise ProjectParseError(
@@ -669,6 +668,22 @@ def _net_name_from_record(rec: Record) -> str:
     return ""
 
 
+#: 解析时要跳过的目录名。
+#:
+#: `repair` 会在工程里留 `.preflight_backup/`，里面是**原文件的完整副本**。
+#: 如果递归扫描把它也当工程文件解析，同一个文档会被读两遍——器件、问题、
+#: 计数全部翻倍，而且"修完再扫描发现没修好"。这个坑踩过，所以显式排除。
+SKIP_DIR_NAMES = frozenset({".preflight_backup", "__pycache__", ".git"})
+
+
+def _is_skipped(path: Path) -> bool:
+    return any(part in SKIP_DIR_NAMES or part.startswith(".preflight")
+               for part in path.parts)
+
+
 def iter_project_files(root: Path) -> Iterable[Path]:
     for suffix in sorted(DESIGN_SUFFIXES):
-        yield from sorted(root.rglob(f"*{suffix}"))
+        for path in sorted(root.rglob(f"*{suffix}")):
+            if _is_skipped(path.relative_to(root)):
+                continue
+            yield path

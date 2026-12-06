@@ -112,6 +112,113 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return _threshold_exit(report, args.fail_on)
 
 
+def cmd_repair(args: argparse.Namespace) -> int:
+    """生成修复方案；只有显式 `--apply` 才写盘。
+
+    这一步回答立项评审最关心的问题：**不只是"查出来"，还要"修好它"**。
+    但"能动手"必须配"不乱动"：默认 dry-run、写前备份、逐行原文比对。
+    """
+    from .eprj3 import Project
+    from .fixers import plan_all
+    from .writer import PatchError
+    from .writer import apply as apply_patches
+    from .writer import unified_diff
+
+    project = Project.load(args.project)
+    only = args.only.split(",") if args.only else None
+    actions = plan_all(project, only)
+
+    auto = [a for a in actions if a.auto]
+    manual = [a for a in actions if not a.auto]
+    patches = [p for a in auto for p in a.patches]
+
+    if args.json:
+        payload = {
+            "project": str(project.root),
+            "applied": bool(args.apply),
+            "auto_actions": [
+                {
+                    "code": a.code,
+                    "title": a.title,
+                    "note": a.note,
+                    "patches": [
+                        {
+                            "file": p.file.name,
+                            "line": p.lineno,
+                            "reason": p.reason,
+                            "insert": p.insert_after,
+                        }
+                        for p in a.patches
+                    ],
+                }
+                for a in auto
+            ],
+            "manual_actions": [
+                {"code": a.code, "title": a.title, "reason": a.manual_reason}
+                for a in manual
+            ],
+        }
+        if args.apply and patches:
+            try:
+                result = apply_patches(patches, project.root, dry_run=False)
+            except PatchError as exc:
+                print(str(exc))
+                return 2
+            payload["written"] = result.count
+            payload["backup_dir"] = (
+                str(result.backup_dir) if result.backup_dir else None
+            )
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"工程：{args.project}")
+    print(f"模式：{'写入' if args.apply else '预览（dry-run，不修改任何文件）'}")
+    print()
+
+    if not actions:
+        print("没有可修的项。")
+        return 0
+
+    for action in auto:
+        print(f"[可自动修] {action.title}")
+        if action.note:
+            print(f"  {action.note}")
+        for patch in action.patches:
+            for line in unified_diff(patch).splitlines():
+                print("  " + line)
+        print()
+
+    for action in manual:
+        print(f"[需人工]   {action.title}")
+        print(f"  {action.manual_reason}")
+        print()
+
+    print(f"小计：{len(patches)} 处可自动修改，{len(manual)} 项需人工")
+
+    if not args.apply:
+        if patches:
+            print("\n这是预览，工程没有被改动。确认无误后加 --apply 才会真正写入。")
+        return 0
+
+    if not patches:
+        print("\n没有可写入的改动。")
+        return 0
+
+    try:
+        result = apply_patches(patches, project.root, dry_run=False)
+    except PatchError as exc:
+        print(f"\n{exc}")
+        return 2
+
+    print(f"\n已写入 {result.count} 处修改，涉及 {len(result.changed_files)} 个文件。")
+    if result.backup_dir:
+        print(f"原文件已备份到：{result.backup_dir}")
+        print("如需回滚，把备份目录里的文件复制回去即可。")
+    print("\n建议再跑一次 scan 确认问题已消失：")
+    print(f'  preflight scan "{args.project}" --only designator,board_outline')
+    return 0
+
+
 def _print_summary(report: Report, args: argparse.Namespace) -> None:
     counts = report.counts()
     total = len(report.problems)
@@ -437,6 +544,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("providers", help="列出支持的大模型厂商")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_providers)
+
+    p = sub.add_parser("repair", help="生成修复方案并（可选）写回工程")
+    p.add_argument("project", help="工程目录，或 .eprj3 索引文件")
+    p.add_argument("--only", default=None,
+                   help="只修某几类，逗号分隔：designator,board_outline")
+    p.add_argument("--apply", action="store_true",
+                   help="真正写入工程（默认只预览，不修改任何文件）")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_repair)
 
     p = sub.add_parser("bench", help="多模型兼容性评测（同一用例跑多家厂商）")
     p.add_argument("--providers", default="deepseek", help="逗号分隔的厂商名")
